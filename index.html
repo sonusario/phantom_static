@@ -13,7 +13,7 @@
 :root{
   --bg:#0b0d11;--panel:#12161c;--panel2:#181d25;--panel3:#1e2530;--line:#262d38;--line2:#323b48;
   --text:#e6e9ee;--mute:#909aab;--dim:#677184;--acc:#7cc4ff;--acc2:#3f80bb;--good:#74dba2;--mid:#ffc46b;--bad:#ff7d7d;
-  --c-tone:#e8c35c;--c-hidden:#5f9dff;--c-visible:#b18cff;--c-cover:#ff906b;--c-colour:#52d19a;--c-hue:#2bb7c9;--c-slack:#232a35;
+  --c-tone:#e8c35c;--c-hidden:#5f9dff;--c-visible:#b18cff;--c-cover:#ff906b;--c-colour:#52d19a;--c-hue:#2bb7c9;--c-eye:#e57bd6;--c-slack:#232a35;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
@@ -26,9 +26,32 @@ header{height:50px;padding:0 18px;border-bottom:1px solid var(--line);display:fl
 .tagline{color:var(--mute);font-size:12.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line2);border-radius:20px;font-size:12px;color:var(--mute);background:var(--panel)}
 .chip b{color:var(--text);font-family:var(--mono);font-weight:600}
-.app{display:grid;grid-template-columns:372px minmax(0,1fr);height:calc(100vh - 50px)}
-aside{border-right:1px solid var(--line);overflow-y:auto;background:var(--panel)}
-main{overflow-y:auto;padding:14px 16px 40px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.app{--wl:310px;--wr:350px;display:grid;grid-template-columns:var(--wl) minmax(0,1fr) var(--wr);height:calc(100vh - 50px)}
+.app.lc{--wl:36px}.app.rc{--wr:36px}
+main{overflow-y:auto;padding:14px 16px 40px;display:flex;flex-direction:column;gap:14px;min-width:0;grid-column:2;grid-row:1}
+/* side panels: collapse to a thin rail on wide screens, slide up as bottom sheets on narrow ones */
+.side{background:var(--panel);display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;grid-row:1}
+.side.left{border-right:1px solid var(--line);grid-column:1}
+.side.right{border-left:1px solid var(--line);grid-column:3}
+.side-h{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 15px;border-bottom:1px solid var(--line);flex:none;min-height:42px}
+.side-t{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--mute);font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-x{background:none;border:1px solid var(--line2);border-radius:7px;color:var(--mute);cursor:pointer;padding:3px 9px;font-size:12px}
+.side-x:hover{color:var(--text);border-color:var(--acc)}
+.side-b{overflow-y:auto;flex:1;min-height:0;overscroll-behavior:contain}
+.rail{display:none;flex:1;border:0;background:none;color:var(--mute);cursor:pointer;writing-mode:vertical-rl;align-items:center;gap:10px;padding:14px 0;font:700 11px/1 system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+.rail:hover{color:var(--text);background:var(--panel2)}
+.app.lc .left .side-h,.app.lc .left .side-b,.app.rc .right .side-h,.app.rc .right .side-b{display:none}
+.app.lc .left .rail,.app.rc .right .rail{display:flex}
+.hbtn{background:var(--panel);border:1px solid var(--line2);border-radius:20px;padding:4px 11px;font-size:12px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.hbtn:hover,.hbtn.on{color:var(--text);border-color:var(--acc)}
+.b.sm{padding:2px 8px;font-size:12px}
+/* range inputs only move from their knob, so scrolling past or tapping a track never changes a value */
+.rng{grid-column:1/-1;touch-action:pan-y;padding:3px 0;position:relative}
+.rng input{pointer-events:none;width:100%;display:block;margin:0}
+.rng.drag input{accent-color:#b8e1ff}
+#srcInfo.bad{color:var(--bad)}
+.pcard.edited{border-style:dashed}
+#presetNow{color:var(--text)}
 
 /* presets */
 .sec{padding:13px 15px;border-bottom:1px solid var(--line)}
@@ -41,7 +64,8 @@ main{overflow-y:auto;padding:14px 16px 40px;display:flex;flex-direction:column;g
 .pcard.on{border-color:var(--acc);background:#14273a}
 .pcard .pn{font-weight:600;font-size:12.5px;display:flex;justify-content:space-between;gap:6px}
 .pcard .pn i{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--dim);font-weight:500}
-.pcard .pd{color:var(--mute);font-size:11px;line-height:1.3;margin-top:2px}
+.pcard .pd{color:var(--mute);font-size:11px;line-height:1.3;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcard.on .pd{-webkit-line-clamp:unset}
 
 /* budget */
 .bar{position:relative;height:30px;border-radius:7px;overflow:hidden;display:flex;background:var(--c-slack);border:1px solid var(--line2);touch-action:none;user-select:none}
@@ -104,7 +128,7 @@ button.b:disabled{opacity:.4;cursor:default}
 .tool{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .tool label{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12.5px}
 .spacer{flex:1}
-.stage{background:#000;border-radius:8px;overflow:auto;max-height:72vh;position:relative}
+.stage{background:#000;border-radius:8px;overflow:auto;max-height:68vh;position:relative}
 .stage canvas{display:block;margin:0 auto;image-rendering:pixelated}
 .drop{border:1.5px dashed var(--line2);border-radius:8px;padding:9px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--mute)}
 .drop.over{border-color:var(--acc);background:#0f2232;color:var(--acc)}
@@ -131,7 +155,26 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
 .prose ul{padding-left:18px;margin:6px 0}
 .prose b{color:var(--text)}
 .prose code{font-family:var(--mono);font-size:12px;color:#d9e6f5}
-@media (max-width:980px){.app{grid-template-columns:1fr;height:auto}aside{border-right:0;border-bottom:1px solid var(--line);overflow:visible}main{overflow:visible}.tagline{display:none}}
+@media (max-width:980px){
+  .app,.app.lc,.app.rc{display:block;height:auto}
+  main{overflow:visible;padding:10px 10px 40px}
+  .tagline,#hzChip{display:none}
+  header{padding:0 10px;gap:8px}
+  .side{position:fixed;left:0;right:0;bottom:0;height:min(60vh,620px);z-index:40;border:1px solid var(--line2)!important;border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgb(0 0 0 / .55);transform:translateY(105%);transition:transform .2s ease;visibility:hidden}
+  .side.open{transform:none;visibility:visible}
+  .app .side .side-h,.app .side .side-b{display:flex}
+  .app .side .side-b{display:block}
+  .app .side .rail{display:none}
+  body{overflow-x:hidden}
+  header{overflow:hidden}
+  .logo{font-size:12px;letter-spacing:.08em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hbtn,.about-btn{padding:4px 9px}
+  .stage{max-height:42vh}
+  body.sheet .out-extra{display:none}
+  body.sheet .stage{max-height:calc(40vh - 30px)}
+}
+@media (min-width:981px){.side-x .m{display:none}}
+@media (max-width:980px){.side-x .d{display:none}}
 /* About panel */
 .about-btn{background:none;border:1px solid var(--line2);border-radius:20px;padding:4px 10px;font-size:12px;color:var(--mute);cursor:pointer}
 .about-btn:hover{color:var(--text);border-color:var(--acc)}
@@ -152,15 +195,21 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
 </head>
 <body>
 <header>
+  <button class="hbtn" id="tglL" data-side="L" title="Show or hide templates and the gamut budget">☰ Templates</button>
   <div class="logo">PHANTOM<b>·</b>STATIC</div>
   <div class="tagline">Every frame is noise. The picture lives in how frames relate, which your eye adds up and a paused frame can't show.</div>
   <span class="chip" id="hzChip" title="Measured refresh rate of this display">display <b id="hzVal">…</b></span>
+  <button class="hbtn" id="tglR" data-side="R" title="Show or hide settings">⚙ Settings</button>
   <button class="about-btn" id="aboutBtn" title="About Phantom Static">About</button>
 </header>
-<div class="app">
-<aside>
+<div class="app" id="app">
+<aside class="side left" id="sideL" aria-label="Templates and gamut budget">
+  <div class="side-h"><span class="side-t">Templates &amp; budget</span><button class="side-x" data-side="L" title="Hide this panel"><span class="d">«</span><span class="m">Close</span></button></div>
+  <button class="rail" data-side="L" title="Show templates and the gamut budget">☰ Templates · budget</button>
+  <div class="side-b">
   <section class="sec">
-    <div class="sec-h"><h3>Presets</h3><span>badge = still-frame secrecy</span></div>
+    <div class="sec-h"><h3>Templates</h3><span id="presetNow"></span></div>
+    <div class="note" style="margin:-4px 0 8px">Switching keeps every setting the new template doesn't define. Badge = still-frame secrecy.</div>
     <div class="presets" id="presets"></div>
   </section>
   <section class="sec">
@@ -169,11 +218,17 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
     <div class="legend" id="legend"></div>
     <div class="readout" id="readout"></div>
   </section>
-  <div id="panels"></div>
+  </div>
+</aside>
+<aside class="side right" id="sideR" aria-label="Settings">
+  <div class="side-h"><span class="side-t">Settings</span><button class="b sm" id="foldAll" title="Close every group">Fold all</button><button class="side-x" data-side="R" title="Hide this panel"><span class="d">»</span><span class="m">Close</span></button></div>
+  <button class="rail" data-side="R" title="Show settings">⚙ Settings</button>
+  <div class="side-b"><div id="panels"></div>
+    <div class="note" style="padding:4px 15px 18px">Sliders move only when you drag their knob; arrow keys nudge a focused slider and a double-click resets it to the template's value.</div></div>
 </aside>
 <main>
-  <section class="card">
-    <div class="card-h">
+  <section class="card" id="outCard">
+    <div class="card-h out-extra">
       <div class="drop" id="drop">
         <span>Source:</span>
         <button class="b" id="srcDemo">Demo scene</button>
@@ -183,7 +238,7 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
       </div>
     </div>
     <div class="card-b">
-      <div class="tool" style="margin-bottom:10px">
+      <div class="tool out-extra" style="margin-bottom:10px">
         <div class="seg2" id="viewTabs"></div>
         <span class="spacer"></span>
         <button class="b" id="playBtn" title="Play / pause (space)">⏸</button>
@@ -192,8 +247,8 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
         <label>Preview <select id="pvSize"><option value="fit">fit</option><option value="480">480</option><option value="640">640</option><option value="960">960</option><option value="1280">1280</option><option value="out">output size</option></select></label>
       </div>
       <div class="stage" id="stage"><canvas id="view"></canvas></div>
-      <div class="status" id="status"></div>
-      <div class="status" id="live"></div>
+      <div class="status out-extra" id="status"></div>
+      <div class="status out-extra" id="live"></div>
     </div>
   </section>
 
@@ -295,11 +350,13 @@ const SEGS = [
   { k: 'bCover', name: 'Cover', col: 'var(--c-cover)', d: 'A decoy picture that appears in stills and cancels in playback.' },
   { k: 'bColour', name: 'Colour', col: 'var(--c-colour)', d: 'Picture hue. Leaks into stills in proportion to Colour ÷ Hue noise.' },
   { k: 'bHue', name: 'Hue noise', col: 'var(--c-hue)', d: 'Constant-strength random hue that rotates and cancels over each colour cycle.' },
+  { k: 'bEye', name: 'Eye noise', col: 'var(--c-eye)', d: 'Two-eye layouts only. Noise that is opposite in the two eyes: each eye alone sees it, and fusing the eyes cancels it.' },
 ];
 function segOn(k) {
   if (k === 'bVisible') return P.carrier !== 'off';
   if (k === 'bCover') return !!P.coverOn;
   if (k === 'bColour' || k === 'bHue') return !!P.colourOn;
+  if (k === 'bEye') return P.stereo !== 'off';
   return true;
 }
 const budgetSum = () => SEGS.reduce((s, g) => s + (segOn(g.k) ? P[g.k] : 0), 0);
@@ -312,13 +369,15 @@ const GROUPS = [
   { id: 'colour', t: 'Colour', s: 'hue rides on cancelling hue noise' },
   { id: 'cover', t: 'Cover', s: 'decoys that show only in stills' },
   { id: 'shape', t: 'Source shaping', s: 'make the picture legible at low contrast' },
-  { id: 'stereo', t: 'Stereo · two eyes', s: 'depth and lustre from pure noise', open: false },
+  { id: 'stereo', t: 'Stereo · two eyes', s: 'depth, lustre and flat layouts', open: false },
+  { id: 'eyes', t: 'Eye fusion', s: 'noise that only both eyes cancel', open: false, show: () => P.stereo !== 'off' },
   { id: 'timing', t: 'Timing & keys', s: 'frame rate, cycles, key renewal', open: true },
   { id: 'output', t: 'Output', s: 'size, dot size, seed' },
 ];
 const isCarrier = (...c) => () => c.includes(P.carrier);
-const usesDrive = () => !['off', 'snow', 'life'].includes(P.carrier) || (P.stereo !== 'off' && P.depthSrc !== 'motion');
+const usesDrive = () => !['off', 'snow', 'life'].includes(P.carrier) || (P.stereo !== 'off' && P.sCode !== 'fusion' && P.depthSrc !== 'motion');
 const isStereo = () => P.stereo !== 'off';
+const usesShape = () => isStereo() && P.sCode !== 'fusion';
 const DEFS = [
   { g: 'form', k: 'carrier', l: 'Carrier', t: 'select', v: 'slide', o: [
     ['off', 'Off (no visible noise)'], ['snow', 'Snow: fresh random every frame'], ['slide', 'Flow: static streams through bright areas'],
@@ -368,10 +427,10 @@ const DEFS = [
 
   { g: 'stereo', k: 'stereo', l: 'Layout', t: 'select', v: 'off', o: [['off', 'Off (one image)'], ['parallel', 'Parallel: left | right (VR, wall-eyed)'], ['cross', 'Cross-eyed: right | left']],
     d: 'Two images side by side, one per eye. Parallel is also the side-by-side format VR headsets and 3D TVs play.' },
-  { g: 'stereo', k: 'sCode', l: 'Binocular code', t: 'select', v: 'depth', o: [['depth', 'Depth: right eye = left eye shifted (random-dot stereogram)'], ['luster', 'Lustre: figure inverted in one eye (rivalry shimmer)']], show: isStereo,
-    d: 'Both codes live only in the correlation between the eyes; each eye alone sees uniform random dots. Needs visible noise.' },
-  { g: 'stereo', k: 'depthSrc', l: 'Depth from', t: 'select', v: 'drive', o: [['drive', 'Drive (brightness / edges, see Form)'], ['motion', 'Motion: moving things float'], ['both', 'Both']], show: isStereo },
-  { g: 'stereo', k: 'nearBright', l: 'Bright (or moving) is near', t: 'check', v: true, show: isStereo },
+  { g: 'stereo', k: 'sCode', l: 'Binocular code', t: 'select', v: 'depth', o: [['depth', 'Depth: right eye = left eye shifted (random-dot stereogram)'], ['luster', 'Lustre: figure inverted in one eye (rivalry shimmer)'], ['fusion', 'Flat: same dots in both eyes (for eye-noise colour fusion)']], show: isStereo,
+    d: 'Depth and lustre live only in the correlation between the eyes; each eye alone sees uniform random dots, so they need visible noise. Flat keeps the eyes identical apart from eye noise, so whatever the eyes disagree on is only what fusing them cancels.' },
+  { g: 'stereo', k: 'depthSrc', l: 'Depth from', t: 'select', v: 'drive', o: [['drive', 'Drive (brightness / edges, see Form)'], ['motion', 'Motion: moving things float'], ['both', 'Both']], show: usesShape },
+  { g: 'stereo', k: 'nearBright', l: 'Bright (or moving) is near', t: 'check', v: true, show: usesShape },
   { g: 'stereo', k: 'depthLevels', l: 'Depth planes', t: 'select', v: 3, o: [[0, 'smooth'], [2, '2 (figure / ground)'], [3, '3'], [4, '4'], [6, '6']], show: () => isStereo() && P.sCode === 'depth',
     d: 'A few flat planes read faster than smooth depth in noise stereograms.' },
   { g: 'stereo', k: 'maxDisp', l: 'Max disparity (dots)', t: 'range', min: 1, max: 16, step: 1, v: 4, show: () => isStereo() && P.sCode === 'depth' },
@@ -379,6 +438,13 @@ const DEFS = [
     d: 'The right eye sees the left eye\'s dots from δ frames earlier. With fresh dots (lifetime ≤ δ) every still pair is uncorrelated: only motion viewing with both eyes reveals it. Experimental.' },
   { g: 'stereo', k: 'anti', l: 'Antiphase hidden & hue noise between eyes', t: 'check', v: false, show: isStereo,
     d: 'Experiment: each eye gets opposite cancelling noise at every instant. If the eyes partly average, shimmer drops; free-viewing a still pair also cancels it.' },
+  { g: 'eyes', k: 'eHue', l: 'Eye noise: brightness ↔ hue', t: 'range', min: 0, max: 1, step: 0.05, v: 0.75,
+    d: 'Eye noise is opposite in the two eyes, so fusing them cancels it (its share is set in the gamut budget). Hue fuses between the eyes more readily than strong brightness differences, which tend to shimmer (lustre).' },
+  { g: 'eyes', k: 'eMix', l: 'Eye noise: steady ↔ swaps every frame', t: 'range', min: 0, max: 1, step: 0.05, v: 0,
+    d: 'Steady eye noise stays put in each eye, so one eye\'s video stays masked until both eyes fuse. Swapping noise also flips every frame: it masks single frames and paused stereo pairs, and cancels in time and between the eyes. Mix both for the full 2×2 code.' },
+  { g: 'eyes', k: 'eGrain', l: 'Eye-noise grain (dots)', t: 'select', v: 4, o: [1, 2, 4, 8, 16] },
+  { g: 'eyes', k: 'eCoarse', l: 'Eye-noise coarsest scale (dots)', t: 'select', v: 64, o: [8, 16, 32, 64, 128, 256] },
+  { g: 'eyes', k: 'eSlope', l: 'Eye-noise coarse emphasis', t: 'range', min: -0.5, max: 1.5, step: 0.05, v: 0.5 },
   { g: 'stereo', k: 'gap', l: 'Gap between panels (px)', t: 'select', v: 16, o: [0, 8, 16, 32, 64], show: isStereo },
   { g: 'stereo', k: 'guides', l: 'Fusion guide dots', t: 'check', v: true, show: isStereo, d: 'Relax or cross your eyes until the two dots become three; fuse the middle one. Parallel viewing works best with panels under ~6 cm wide on screen. Turn off guides and gap for VR exports.' },
   { g: 'timing', k: 'fps', l: 'Output frame rate', t: 'select', v: 'auto', o: [['auto', 'Auto: match this display'], 24, 30, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165, 180, 240] },
@@ -395,10 +461,11 @@ const DEFS = [
   { g: 'output', k: 'seed', l: 'Seed', t: 'number', v: 1 },
 ];
 // budget defaults live alongside
-const BUDGET_DEF = { bTone: 0, bHidden: 0, bVisible: 0.60, bCover: 0.26, bColour: 0.10, bHue: 0.30 };
+const BUDGET_DEF = { bTone: 0, bHidden: 0, bVisible: 0.60, bCover: 0.26, bColour: 0.10, bHue: 0.30, bEye: 0.30 };
 const BASE = { ...BUDGET_DEF };
 for (const d of DEFS) BASE[d.k] = d.v;
 BASE.bCover = 0; // covers off by default
+BASE.bEye = 0;   // eye noise only when asked for (or a flat binocular code is picked)
 const P = { ...BASE };
 
 const PRESETS = [
@@ -437,17 +504,24 @@ const PRESETS = [
     o: { stereo: 'parallel', sCode: 'depth', carrier: 'slide', dot: 2, depthLevels: 3, maxDisp: 4 } },
   { st: 1, n: 'Antiphase ghost', hz: '60', d: 'Experiment: tone under coarse noise that is opposite in each eye at every instant.',
     o: { stereo: 'parallel', anti: true, carrier: 'off', bTone: 0.15, bHidden: 0.47, bVisible: 0, bColour: 0.09, bHue: 0.29, hStyle: 'pink', hGrain: 1, hCoarse: 128, hSlope: 0.25, hHard: 0.55 } },
+  { st: 1, n: 'Four-colour fusion', hz: '60', d: 'Each eye flickers between two colours, and each eye\'s blend is tinted opposite to the other\'s. Two frames × two eyes: only all four add up to the picture.',
+    o: { stereo: 'parallel', sCode: 'fusion', carrier: 'off', colourOn: true, bTone: 0.07, bHidden: 0, bVisible: 0, bColour: 0.12, bHue: 0.30, bEye: 0.46, eHue: 0.5, eMix: 0, kC: 2, cBlur: 4 } },
+  { st: 1, n: 'Binocular colour', hz: 'any', d: 'No flicker needed: each eye sees the colours pushed toward opposite hues, and fusing the eyes cancels the tint. Works at any refresh rate.',
+    o: { stereo: 'parallel', sCode: 'fusion', carrier: 'life', life: 3, dot: 2, colourOn: true, bTone: 0, bHidden: 0, bVisible: 0.35, bColour: 0.15, bHue: 0, bEye: 0.50, eHue: 1, eMix: 0, cBlur: 4 } },
+  { st: 1, n: 'Full 2×2 secret', hz: '120', d: 'Noise in time, noise between eyes, and noise that flips with both. One frame, one eye\'s video and a paused stereo pair all stay masked.',
+    o: { stereo: 'parallel', sCode: 'fusion', carrier: 'off', colourOn: true, bTone: 0.10, bHidden: 0.16, bVisible: 0, bColour: 0.10, bHue: 0.20, bEye: 0.44, eHue: 0.5, eMix: 0.5, hStyle: 'pink', hCoarse: 64, hSlope: 0.25 } },
 ];
 
 /* ---------------- secrecy / playback estimates from the budget ---------------- */
 function estimates(p) {
-  const on = k => (k === 'bVisible' ? p.carrier !== 'off' : k === 'bCover' ? p.coverOn : (k === 'bColour' || k === 'bHue') ? p.colourOn : true);
+  const on = k => (k === 'bVisible' ? p.carrier !== 'off' : k === 'bCover' ? p.coverOn : (k === 'bColour' || k === 'bHue') ? p.colourOn : k === 'bEye' ? p.stereo !== 'off' : true);
   const v = k => on(k) ? p[k] : 0;
   // A still-viewer can blur away fine noise, so only noise with power at coarse scales masks tone.
   const fH = p.hStyle === 'fine' ? 0.12 : clamp(Math.log2(p.hCoarse * p.dot) / 7, 0.2, 1) * (1 + 0.3 * clamp(p.hSlope, 0, 1));
-  const lumaMask = v('bHidden') * fH + v('bVisible') * 0.12 + v('bCover') * 0.5;
+  const fE = clamp(Math.log2(p.eCoarse * p.dot) / 7, 0.2, 1) * (1 + 0.3 * clamp(p.eSlope, 0, 1));
+  const lumaMask = v('bHidden') * fH + v('bVisible') * 0.12 + v('bCover') * 0.5 + v('bEye') * (1 - p.eHue) * fE;
   const lumaR = v('bTone') > 0 ? v('bTone') / Math.max(1e-6, lumaMask) : 0;
-  const colR = v('bColour') > 0 ? v('bColour') / Math.max(1e-6, v('bHue')) : 0;
+  const colR = v('bColour') > 0 ? v('bColour') / Math.max(1e-6, v('bHue') + v('bEye') * p.eHue) : 0;
   const rate = (r, a, b) => r === 0 ? 0 : r <= a ? 1 : r <= b ? 2 : 3;
   // hue-only patterns are much harder to recognise as objects than brightness, hence looser colour bands
   const lr = rate(lumaR, 0.2, 0.42), cr = rate(colR, 0.4, 0.7), worst = Math.max(lr, cr);
@@ -462,7 +536,7 @@ const onChangeHooks = [];
 function buildPanels() {
   const host = $('#panels');
   for (const g of GROUPS) {
-    const det = document.createElement('details'); det.className = 'grp'; if (g.open) det.open = true;
+    const det = document.createElement('details'); det.className = 'grp'; det.id = 'grp_' + g.id; if (g.open) det.open = true;
     det.innerHTML = `<summary><span class="t">${g.t}</span><span class="s">${g.s}</span><span class="chev">▶</span></summary><div class="gb" id="g_${g.id}"></div>`;
     host.appendChild(det);
   }
@@ -483,6 +557,7 @@ function buildPanels() {
     if (d.t === 'check') row.append(input, lab); else if (d.t === 'number') row.append(lab, input); else row.append(lab, out, input);
     if (d.d) { const de = document.createElement('div'); de.className = 'd'; de.textContent = d.d; row.appendChild(de); }
     $('#g_' + d.g).appendChild(row);
+    if (d.t === 'range') guardRange(input, d);
     input.addEventListener('input', () => { readInput(d); changed([d.k]); });
   }
   syncInputs();
@@ -503,11 +578,43 @@ function syncInputs() {
     const o = $('#o_' + d.k); if (o) o.textContent = d.t === 'range' ? (Number.isInteger(P[d.k]) ? P[d.k] : (+P[d.k]).toFixed(2)) : '';
     $('#r_' + d.k).classList.toggle('hide', !!d.show && !d.show());
   }
+  for (const g of GROUPS) if (g.show) $('#grp_' + g.id).hidden = !g.show();
+}
+/* A range input that changes only when its knob is dragged sideways. Taps on the track and vertical
+   swipes (scrolling the panel on a phone) leave it alone; keyboard arrows still work once focused. */
+function guardRange(input, d) {
+  const wrap = document.createElement('div'); wrap.className = 'rng'; wrap.title = 'Drag the knob · double-click to reset';
+  input.before(wrap); wrap.appendChild(input);
+  let g = null;
+  const lo = () => +input.min, span = () => +input.max - +input.min;
+  wrap.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    input.focus({ preventScroll: true });
+    const r = input.getBoundingClientRect(), th = 8, x = r.left + th + (+input.value - lo()) / span() * (r.width - 2 * th);
+    if (Math.abs(e.clientX - x) > (e.pointerType === 'mouse' ? 11 : 24)) return; // not on the knob
+    g = { id: e.pointerId, x0: e.clientX, v0: +input.value, w: r.width - 2 * th, live: false };
+    if (e.pointerType === 'mouse') { g.live = true; wrap.setPointerCapture(e.pointerId); wrap.classList.add('drag'); e.preventDefault(); }
+  });
+  wrap.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.x0;
+    if (!g.live) { if (Math.abs(dx) < 6) return; g.live = true; wrap.setPointerCapture(e.pointerId); wrap.classList.add('drag'); } // touch: only a clear sideways move
+    const st = +input.step || span() / 100;
+    const v = clamp(+(Math.round((g.v0 + dx / g.w * span() - lo()) / st) * st + lo()).toFixed(6), lo(), +input.max);
+    if (+input.value !== v) { input.value = v; input.dispatchEvent(new Event('input', { bubbles: true })); }
+  });
+  const end = e => { if (g && e.pointerId === g.id) { g = null; wrap.classList.remove('drag'); } };
+  wrap.addEventListener('pointerup', end); wrap.addEventListener('pointercancel', end);
+  wrap.addEventListener('dblclick', () => {
+    const v = { ...BASE, ...(PRESETS[activePreset] || { o: {} }).o }[d.k];
+    if (v === undefined || +input.value === v) return;
+    input.value = v; input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
 }
 function changed(keys) {
   // turning a layer on gives it a share; turning off frees it
-  const layerKeys = { carrier: ['bVisible'], coverOn: ['bCover'], colourOn: ['bColour', 'bHue'] };
-  for (const k of keys) if (layerKeys[k]) for (const s of layerKeys[k]) if (segOn(s) && P[s] <= 0.001) grantShare(s);
+  const layerKeys = { carrier: ['bVisible'], coverOn: ['bCover'], colourOn: ['bColour', 'bHue'], sCode: ['bEye'] };
+  for (const k of keys) if (layerKeys[k]) for (const s of layerKeys[k]) if (segOn(s) && P[s] <= 0.001 && (k !== 'sCode' || P.sCode === 'fusion')) grantShare(s);
   normalizeBudget();
   syncInputs(); renderBudget(); markPreset();
   for (const h of onChangeHooks) h(keys);
@@ -613,6 +720,7 @@ function renderReadout() {
   if (P.colourOn && P.bColour > 0) play.push(`colour ±${fmtPct(P.bColour * HALF)}`);
   if (e.form) play.push('motion-defined form');
   if (P.carrier === 'snow' && P.bVisible > 0) play.push('snow overlay');
+  if (P.stereo !== 'off' && P.bEye > 0) play.push('eye noise cancels when both eyes fuse');
   $('#readout').innerHTML =
     `<span class="k">Still · luma</span><span class="v">${lumaTxt}</span>` +
     `<span class="k">Still · colour</span><span class="v">${colTxt}</span>` +
@@ -622,6 +730,12 @@ function renderReadout() {
 }
 
 function stereoStillTxt() {
+  if (P.sCode === 'fusion') {
+    if (P.bEye <= 0) return '<span class="badge bad">no code</span>flat layout without eye noise: both eyes see the same';
+    const sw = P.eMix > 0 || P.anti || P.bHidden + P.bHue > 0;
+    return sw ? '<span class="badge mid">masked</span>fusing a paused pair cancels steady eye noise; hidden, hue and swapping eye noise still mask it'
+      : '<span class="badge bad">visible</span>fusing a paused pair cancels the eye noise and shows the picture';
+  }
   if (P.carrier === 'off' || P.bVisible === 0) return P.anti ? '<span class="badge mid">cancels</span>free-viewing a still pair averages the antiphase noise away' : '<span class="badge bad">no code</span>binocular codes need visible noise';
   if (P.delay === 0) return '<span class="badge mid">visible</span>a free-viewer of one paused stereo frame sees it';
   const frac = P.carrier === 'life' ? Math.max(0, 1 - P.delay / P.life) : P.carrier === 'snow' ? 0 : null;
@@ -636,28 +750,32 @@ function buildPresets() {
     if (pr.st && !PRESETS[i - 1].st) host.insertAdjacentHTML('beforeend', '<div style="grid-column:1/-1;margin:8px 0 2px;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--acc);font-weight:700">Stereo · two eyes <span style="color:var(--dim);letter-spacing:0;text-transform:none;font-weight:400">badge = one eye</span></div>');
     const full = { ...BASE, ...pr.o };
     const e = estimates(full), s = SECRECY[e.worst];
-    const b = document.createElement('button'); b.className = 'pcard'; b.dataset.i = i;
+    const b = document.createElement('button'); b.className = 'pcard'; b.dataset.i = i; b.title = pr.d;
     b.innerHTML = `<div class="pn"><span>${pr.n}</span><i>${pr.hz === 'any' ? 'any Hz' : pr.hz + ' Hz'}</i></div><div class="pd">${pr.d}</div><div style="margin-top:5px"><span class="badge ${s[1]}">${s[2]}</span></div>`;
     b.addEventListener('click', () => applyPreset(i));
     host.appendChild(b);
   });
 }
+/* Switching templates: a setting the new template defines takes its value; a setting only the old
+   template defined goes back to its default unless you changed it; everything else (shared by both)
+   keeps the value you have. */
+let activePreset = 0;
+const sameVal = (a, b) => typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) < 0.006 : a === b;
 function applyPreset(i) {
-  const keep = { width: P.width, fps: P.fps, seed: P.seed };
-  Object.assign(P, BASE, PRESETS[i].o);
-  if (!('width' in PRESETS[i].o)) P.width = keep.width;
-  P.fps = keep.fps; P.seed = keep.seed;
+  const prevO = (PRESETS[activePreset] || { o: {} }).o, prevFull = { ...BASE, ...prevO }, next = PRESETS[i].o;
+  for (const k of Object.keys(BASE)) {
+    if (k in next) P[k] = next[k];
+    else if (k in prevO && sameVal(prevFull[k], P[k])) P[k] = BASE[k];
+  }
+  activePreset = i;
   changed(['preset']);
 }
 const IGNORE_FOR_MATCH = new Set(['width', 'fps', 'seed']);
+function presetMatches(i) { const full = { ...BASE, ...PRESETS[i].o }; return Object.keys(full).every(k => IGNORE_FOR_MATCH.has(k) || sameVal(full[k], P[k])); }
 function markPreset() {
-  let hit = -1;
-  PRESETS.forEach((pr, i) => {
-    if (hit >= 0) return;
-    const full = { ...BASE, ...pr.o };
-    if (Object.keys(full).every(k => IGNORE_FOR_MATCH.has(k) || (typeof full[k] === 'number' ? Math.abs(full[k] - P[k]) < 0.006 : full[k] === P[k]))) hit = i;
-  });
-  $$('.pcard').forEach(c => c.classList.toggle('on', +c.dataset.i === hit));
+  const hit = activePreset, exact = presetMatches(hit);
+  $$('.pcard').forEach(c => { const on = +c.dataset.i === hit; c.classList.toggle('on', on); c.classList.toggle('edited', on && !exact); });
+  const pn = $('#presetNow'); if (pn) pn.textContent = PRESETS[hit].n + (exact ? '' : ' · edited');
 }
 
 /* =====================================================================
@@ -743,8 +861,8 @@ void main(){
 }`;
 // 3. key generation: one segment of hidden (luma) and hue noise into a texture-array layer
 FS.noise = GLSL_COMMON + `
-uniform uint uSeed, uSeg; uniform int uHStyle, uCAlign; uniform float uHGrain, uHCoarse, uHSlope, uCGrain, uCCoarse, uCSlope;
-out vec4 o;
+uniform uint uSeed, uSeg; uniform int uHStyle, uCAlign, uEyeOn; uniform float uHGrain, uHCoarse, uHSlope, uCGrain, uCCoarse, uCSlope, uEGrain, uECoarse, uESlope;
+layout(location=0) out vec4 o; layout(location=1) out vec4 oE; layout(location=2) out vec4 oF;
 float hv(vec2 i, uint salt){ return r01(hsh(uint(int(i.x) + 32768) | (uint(int(i.y) + 32768) << 16u), salt, uSeed, uSeg))*2.0 - 1.0; }
 float vnoise(vec2 x, uint salt, bool sm){
   vec2 i = floor(x), f = fract(x);
@@ -772,6 +890,11 @@ void main(){
   else { bool sm = uHStyle == 1; n1 = fbm(x, uHGrain, uHCoarse, uHSlope, 1u, sm); n2 = fbm(x, uHGrain, uHCoarse, uHSlope, 2u, sm); }
   vec2 xc = uCAlign == 1 ? floor(x/2.0)*2.0 : x;
   o = vec4(n1, n2, fbm(xc, uCGrain, uCCoarse, uCSlope, 3u, true), fbm(xc, uCGrain, uCCoarse, uCSlope, 4u, true));
+  /* eye noise (two-eye layouts): steady luma, swapping luma, steady hue (a, b) | swapping hue (a, b) */
+  if (uEyeOn == 1){
+    oE = vec4(fbm(xc, uEGrain, uECoarse, uESlope, 5u, true), fbm(xc, uEGrain, uECoarse, uESlope, 6u, true), fbm(xc, uEGrain, uECoarse, uESlope, 7u, true), fbm(xc, uEGrain, uECoarse, uESlope, 8u, true));
+    oF = vec4(fbm(xc, uEGrain, uECoarse, uESlope, 9u, true), fbm(xc, uEGrain, uECoarse, uESlope, 10u, true), 0.0, 0.0);
+  } else { oE = vec4(0.0); oF = vec4(0.0); }
 }`;
 // 4. init carrier state + error buffer
 FS.init = GLSL_COMMON + `
@@ -782,7 +905,8 @@ void main(){ ivec2 p = ivec2(gl_FragCoord.xy); uint k = uint(p.x) | (uint(p.y) <
 // 5. the frame: all layers, temporal error diffusion, carrier update. In stereo the target is two
 //    eye-grids side by side; the right eye's visible noise is derived from the left eye's.
 FS.frame = GLSL_COMMON + GLSL_STAGGER + `
-uniform sampler2D uPrep0, uPrep1, uPrep2, uState, uState2, uErr, uCover; uniform sampler2DArray uNoise;
+uniform sampler2D uPrep0, uPrep1, uPrep2, uState, uState2, uErr, uCover; uniform sampler2DArray uNoise, uNoiseE, uNoiseF;
+uniform float uSigE, uSigEC, uEHue, uEMix;
 uniform vec2 uGrid; uniform int uT;
 uniform int uCarrier, uShades, uClasses, uDirMode, uPolWin, uPolBlocks, uPeriod, uKL, uKC, uCoverMode, uColour, uLife;
 uniform int uEyes, uSCode, uDelay, uMaxDisp, uDepthLevels, uAnti;
@@ -915,7 +1039,19 @@ void main(){
     else if (uCoverMode == 2) K = sg*0.5*(kA - kB);
     else { int f4 = t & 3; K = f4 == 0 ? kA : f4 == 1 ? kB : f4 == 2 ? -kA : -kB; }
   }
-  vec3 lin = vec3(0.5 + T + uSigG*g + D + K) + Cs + Cn;
+  /* eye noise: opposite in the two eyes, so binocular fusion cancels it. The steady part stays put in
+     each eye (one eye's video stays masked); the swapping part also flips every frame. */
+  vec3 Ce = vec3(0.0);
+  if (uEyes == 2 && uSigE > 0.0){
+    int l0 = int(mod(mi, 3.0)), l1 = int(mod(mi + 1.0, 3.0)); float c0 = cos(1.5707963*u), c1 = sin(1.5707963*u);
+    vec4 A = c0*texelFetch(uNoiseE, ivec3(sp, l0), 0) + c1*texelFetch(uNoiseE, ivec3(sp, l1), 0);
+    vec2 B = (c0*texelFetch(uNoiseF, ivec3(sp, l0), 0) + c1*texelFetch(uNoiseF, ivec3(sp, l1), 0)).xy;
+    vec2 ca = A.zw/max(length(A.zw), 1e-5), cb = B/max(length(B), 1e-5);
+    vec3 steady = (1.0 - uEHue)*uSigE*vec3(hardf(A.x)) + uEHue*uSigEC*(E1*ca.x + E2*ca.y);
+    vec3 swap = (1.0 - uEHue)*uSigE*vec3(hardf(A.y)) + uEHue*uSigEC*(E1*cb.x + E2*cb.y);
+    Ce = (eye == 0 ? 1.0 : -1.0)*((1.0 - uEMix)*steady + uEMix*((t & 1) == 0 ? 1.0 : -1.0)*swap);
+  }
+  vec3 lin = vec3(0.5 + T + uSigG*g + D + K) + Cs + Cn + Ce;
   vec3 e = texelFetch(uErr, P, 0).rgb;
   vec3 x = clamp(lin + e, 0.0, 1.0);
   vec3 code = floor(toSRGB3(x)*255.0 + 0.5);
@@ -945,8 +1081,14 @@ void main(){ o = vec4(toLin3(texelFetch(uCode, ivec2(gl_FragCoord.xy), 0).rgb), 
 // 8. display: one panel, or two eye panels (parallel L|R or cross R|L) with a gap and fusion guides
 FS.display = GLSL_COMMON + GLSL_STAGGER + `
 uniform sampler2D uCode, uSim, uLin, uPrep0, uPrep2, uA; uniform vec2 uGrid; uniform float uDot, uAtkLod, uAtkGain, uGap, uBand;
-uniform int uMode, uEyes, uCross, uGuides;
+uniform int uMode, uEyes, uCross, uGuides, uSCode, uMaxDisp, uDepthLevels;
 out vec4 o;
+int dispD(ivec2 p, ivec2 G){ // the stereo shift at a right-eye dot: it matches the left eye's dot p + d
+  if (uSCode != 0) return 0;
+  float z = texelFetch(uPrep2, clamp(p, ivec2(0), G - 1), 0).x;
+  if (uDepthLevels > 1) z = floor(z*float(uDepthLevels - 1) + 0.5)/float(uDepthLevels - 1);
+  return int(floor(z*float(uMaxDisp) + 0.5));
+}
 vec3 hue(float h){ return clamp(abs(fract(h + vec3(0.0, 2.0/3.0, 1.0/3.0))*6.0 - 3.0) - 1.0, 0.0, 1.0); }
 void main(){
   vec2 fc = gl_FragCoord.xy; ivec2 G = ivec2(uGrid);
@@ -978,6 +1120,11 @@ void main(){
   else if (uMode == 3){ vec4 a = texelFetch(uA, p, 0); c = toSRGB3(vec3(a.w) + E1*a.y + E2*a.z); }
   else if (uMode == 4) c = vec3(texelFetch(uPrep0, p, 0).w);
   else if (uMode == 6) c = vec3(texelFetch(uPrep2, p, 0).x);
+  else if (uMode == 7 || uMode == 8){ // the two eyes averaged at matching dots: eye sim (7) or this frame (8)
+    ivec2 pl = uEyes == 2 ? ivec2(min(p.x + dispD(p, G), G.x - 1), p.y) : p, pr = uEyes == 2 ? ivec2(p.x + G.x, p.y) : p;
+    if (uMode == 7){ vec3 s = 0.5*(texelFetch(uSim, pl, 0).rgb + texelFetch(uSim, pr, 0).rgb); c = toSRGB3(vec3(s.x) + E1*s.y + E2*s.z); }
+    else c = toSRGB3(0.5*(toLin3(texelFetch(uCode, pl, 0).rgb) + toLin3(texelFetch(uCode, pr, 0).rgb)));
+  }
   else c = mix(vec3(0.08), hue(staggerAt(p, G))*0.85 + 0.1, 0.9);
   o = vec4(c, 1.0);
 }`;
@@ -1051,10 +1198,14 @@ class Engine {
     this.code = mkE(gl.RGBA8);
     this.sim = [[mkE(F16), mkE(F16), mkE(F16)], [mkE(F16), mkE(F16), mkE(F16)]];
     this.lin = mkE(F16, true, true);
-    this.noise = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.noise);
-    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, F16, gw, gh, 3);
-    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v);
-    this.texList = [this.aTex, this.prep0, this.prep1, ...this.prep2, ...this.state, ...this.err, this.code, ...this.sim[0], ...this.sim[1], this.lin, this.cover, this.noise];
+    const mkArr = () => {
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t);
+      gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, F16, gw, gh, 3);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v);
+      return t;
+    };
+    this.noise = mkArr(); this.noiseE = mkArr(); this.noiseF = mkArr(); // keys: time noise | eye noise | eye noise (swapping hue)
+    this.texList = [this.aTex, this.prep0, this.prep1, ...this.prep2, ...this.state, ...this.err, this.code, ...this.sim[0], ...this.sim[1], this.lin, this.cover, this.noise, this.noiseE, this.noiseF];
     gl.bindTexture(gl.TEXTURE_2D, this.cover); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gw, gh, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(gw * gh * 4).fill(128));
     this.cur = 0; this.simCur = 0; this.p2 = 0; this.layerSeg = [-1, -1, -1]; this.noiseSig = '';
     return true;
@@ -1066,7 +1217,7 @@ class Engine {
       if (i < texs.length) { gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, texs[i], 0); bufs.push(gl.COLOR_ATTACHMENT0 + i); }
       else gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, null, 0);
     }
-    if (layerTex) { gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, layerTex.tex, 0, layerTex.layer); bufs.length = 0; bufs.push(gl.COLOR_ATTACHMENT0); }
+    if (layerTex) { bufs.length = 0; [].concat(layerTex).forEach((lt, i) => { gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, lt.tex, 0, lt.layer); bufs.push(gl.COLOR_ATTACHMENT0 + i); }); }
     gl.drawBuffers(bufs);
     gl.viewport(0, 0, w || this.gw, this.gh);
   }
@@ -1090,7 +1241,9 @@ class Engine {
   setSource(el, w, h, U) {
     const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, this.srcTex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    if (w !== this.srcW || h !== this.srcH) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, el); this.srcW = w; this.srcH = h; }
+    // Video frames are always re-specified: a decoder can hand over a frame whose size differs from
+    // what videoWidth said a moment ago, and a sub-image upload would then fill only a corner.
+    if (w !== this.srcW || h !== this.srcH || el !== this.srcEl || el instanceof HTMLVideoElement) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, el); this.srcW = w; this.srcH = h; this.srcEl = el; }
     else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, el);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
@@ -1116,8 +1269,9 @@ class Engine {
     for (let s = M; s <= M + 2; s++) {
       const layer = ((s % 3) + 3) % 3;
       if (this.layerSeg[layer] === s) continue;
-      this.target([], { tex: this.noise, layer });
-      this.P.noise.use({ uSeed: U.seed, uSeg: s >>> 0, uHStyle: U.hStyle, uCAlign: U.cAlign, uHGrain: U.hGrain, uHCoarse: U.hCoarse, uHSlope: U.hSlope, uCGrain: U.cGrain, uCCoarse: U.cCoarse, uCSlope: U.cSlope });
+      this.target([], [{ tex: this.noise, layer }, { tex: this.noiseE, layer }, { tex: this.noiseF, layer }]);
+      this.P.noise.use({ uSeed: U.seed, uSeg: s >>> 0, uHStyle: U.hStyle, uCAlign: U.cAlign, uHGrain: U.hGrain, uHCoarse: U.hCoarse, uHSlope: U.hSlope, uCGrain: U.cGrain, uCCoarse: U.cCoarse, uCSlope: U.cSlope,
+        uEyeOn: this.eyes === 2 && U.frame.uSigE > 0 ? 1 : 0, uEGrain: U.eGrain, uECoarse: U.eCoarse, uESlope: U.eSlope });
       this.draw(); this.layerSeg[layer] = s;
     }
   }
@@ -1128,7 +1282,7 @@ class Engine {
     this.target([this.code, this.err[b], this.state[t % 3]], null, this.ew);
     this.P.frame.use(Object.assign({}, U.frame, {
       uPrep0: this.prep0, uPrep1: this.prep1, uPrep2: this.prep2[this.p2], uState: this.state[(t + 2) % 3], uState2: this.state[(t + 1) % 3],
-      uErr: this.err[a], uCover: this.cover, uNoise: this.noise, uGrid: [this.gw, this.gh], uT: t, uTau: this.tau(U), uEyes: this.eyes }));
+      uErr: this.err[a], uCover: this.cover, uNoise: this.noise, uNoiseE: this.noiseE, uNoiseF: this.noiseF, uGrid: [this.gw, this.gh], uT: t, uTau: this.tau(U), uEyes: this.eyes }));
     this.draw();
     this.cur = b; this.t++;
     const s = this.simCur, s2 = 1 - s;
@@ -1153,7 +1307,8 @@ class Engine {
     const L = U.layout;
     this.P.display.use({ uCode: this.code, uSim: this.sim[this.simCur][2], uLin: this.lin, uPrep0: this.prep0, uPrep2: this.prep2[this.p2], uA: this.aTex,
       uGrid: [this.gw, this.gh], uDot: this.dot, uAtkLod: U.atkLod, uAtkGain: 3.0, uMode: mode, uStagger: U.frame.uStagger, uStaggerSize: U.frame.uStaggerSize, uSeed: U.seed,
-      uEyes: this.eyes, uCross: L.cross, uGap: this.eyes === 2 ? L.gap : 0, uBand: this.eyes === 2 ? L.band : 0, uGuides: L.guides });
+      uEyes: this.eyes, uCross: L.cross, uGap: this.eyes === 2 ? L.gap : 0, uBand: this.eyes === 2 ? L.band : 0, uGuides: L.guides,
+      uSCode: U.frame.uSCode, uMaxDisp: U.frame.uMaxDisp, uDepthLevels: U.frame.uDepthLevels });
     this.draw();
     return resized;
   }
@@ -1203,7 +1358,8 @@ function deriveU(p, fps) {
     depthSrc: { drive: 0, motion: 1, both: 2 }[p.depthSrc], nearBright: p.nearBright ? 1 : 0, motionGain: 6,
     layout: { cross: p.stereo === 'cross' ? 1 : 0, gap: p.gap | 0, band: p.guides ? 16 : 0, guides: p.guides ? 1 : 0 }, gamma: p.driveGamma, invert: p.invert ? 1 : 0,
     hStyle: { fine: 0, pink: 1, blocky: 2 }[p.hStyle], cAlign: p.cAlign ? 1 : 0, hGrain: p.hGrain, hCoarse: p.hCoarse, hSlope: p.hSlope, cGrain: p.cGrain, cCoarse: p.cCoarse, cSlope: p.cSlope,
-    noiseSig: [p.seed, p.hStyle, p.hGrain, p.hCoarse, p.hSlope, p.cGrain, p.cCoarse, p.cSlope, p.cAlign].join(),
+    eGrain: p.eGrain, eCoarse: p.eCoarse, eSlope: p.eSlope,
+    noiseSig: [p.seed, p.hStyle, p.hGrain, p.hCoarse, p.hSlope, p.cGrain, p.cCoarse, p.cSlope, p.cAlign, p.eGrain, p.eCoarse, p.eSlope, p.stereo !== 'off' && p.bEye > 0].join(),
     renewFrames: p.renew > 0 ? p.renew * fps : 0,
     simAlpha: [1 - Math.exp(-dt / 8 / TAU_L), 1 - Math.exp(-dt / 8 / TAU_C), 1 - Math.exp(-dt / 8 / TAU_C)],
     atkLod: 3,
@@ -1213,11 +1369,12 @@ function deriveU(p, fps) {
       uKL: p.kL | 0, uKC: p.kC | 0, uColour: col ? 1 : 0,
       uCoverMode: !cov ? 0 : !p.coverUseB ? 1 : p.coverCycle === 4 ? 3 : 2,
       uStagger: STAGGER_ID[p.stagger], uStaggerSize: p.staggerSize | 0,
-      uLife: Math.max(1, p.life | 0), uSCode: p.sCode === 'luster' ? 1 : 0, uDelay: p.delay | 0, uMaxDisp: p.maxDisp | 0, uDepthLevels: p.depthLevels | 0, uAnti: p.anti ? 1 : 0,
+      uLife: Math.max(1, p.life | 0), uSCode: { depth: 0, luster: 1, fusion: 2 }[p.sCode] || 0, uDelay: p.delay | 0, uMaxDisp: p.maxDisp | 0, uDepthLevels: p.depthLevels | 0, uAnti: p.anti ? 1 : 0,
       uRmin: p.rmin, uRmax: Math.max(p.rmin, p.rmax), uSigG: sG, uSigD: sD, uSigN: sN, uAC: aC, uCGain: p.cGain,
       uTlo: aT > 0 ? toSRGB(MID - aT) : 0, uThi: aT > 0 ? toSRGB(MID + aT) : 0, uToneGamma: p.toneGamma,
       uKlo: aK > 0 ? toSRGB(MID - aK) : 0, uKhi: aK > 0 ? toSRGB(MID + aK) : 0,
       uHardS: hardS, uHardNorm: Math.tanh(1.5 * hardS),
+      uSigE: p.stereo !== 'off' ? p.bEye * HALF : 0, uSigEC: p.stereo !== 'off' ? p.bEye * HALF / CHROMA_EXC : 0, uEHue: p.eHue, uEMix: p.eMix,
     },
   };
 }
@@ -1225,7 +1382,7 @@ function deriveU(p, fps) {
 /* =====================================================================
    Sources, covers, preview loop, timing advisor, metrics, attacks
    ===================================================================== */
-const SRC = { kind: 'demo', el: null, w: 960, h: 540, aspect: 16 / 9, name: 'demo', fps: 30, dur: 8, url: null };
+const SRC = { kind: 'demo', el: null, w: 960, h: 540, aspect: 16 / 9, name: 'demo', fps: 30, dur: 8, url: null, anim: null };
 const demoCv = document.createElement('canvas'); demoCv.width = 960; demoCv.height = 540;
 const demoCtx = demoCv.getContext('2d');
 SRC.el = demoCv;
@@ -1245,54 +1402,256 @@ function drawDemo(ctx, W, H, t) {
   ctx.font = `600 ${Math.round(22 * s)}px ui-monospace,monospace`; ctx.fillText(t.toFixed(2) + ' s', W * 0.5, H * 0.92);
 }
 drawDemo(demoCtx, 960, 540, 0);
-const vid = document.createElement('video'); vid.muted = true; vid.loop = true; vid.playsInline = true; vid.crossOrigin = 'anonymous';
-vid.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none'; document.body.appendChild(vid);
+/* ---------------- sources: demo, video, camera, still and animated images ----------------
+   Every open gets a fresh <video> element, and the current source keeps running until the new
+   one has decoded its first frame. A failed or slow open never leaves the preview half-switched,
+   and handlers from an old element can't fire into a new source. */
+let vid = null;        // the <video> of the current video or camera source
 let camStream = null;
-function stopCam() { if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } }
-function srcInfo(txt) { $('#srcInfo').textContent = txt; }
-function useDemo() {
-  stopCam(); vid.pause();
-  Object.assign(SRC, { kind: 'demo', el: demoCv, w: 960, h: 540, aspect: 16 / 9, name: 'demo', dur: 8 });
-  srcInfo('demo · 16:9 · animated'); sourceChanged();
+let loadSeq = 0;       // each open bumps this; an older open still loading gives up
+function newVideoEl() {
+  const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+  v.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+  document.body.appendChild(v); return v;
 }
-function useFile(f) {
-  if (!f) return;
-  stopCam();
-  if (SRC.url) URL.revokeObjectURL(SRC.url);
-  const url = SRC.url = URL.createObjectURL(f), name = f.name.replace(/\.[^.]+$/, '') || 'source';
-  if (f.type.startsWith('image/')) {
-    const img = new Image();
-    img.onload = () => { Object.assign(SRC, { kind: 'image', el: img, w: img.naturalWidth, h: img.naturalHeight, aspect: img.naturalWidth / img.naturalHeight, name, dur: 5 }); srcInfo(`${f.name} · ${img.naturalWidth}×${img.naturalHeight} · still image`); sourceChanged(); };
-    img.onerror = () => log('Could not read that image.'); img.src = url; return;
+function dropVideoEl(v) {
+  if (!v) return;
+  v.onloadeddata = v.onerror = v.onloadedmetadata = v.ondurationchange = null;
+  try { v.pause(); } catch (e) { }
+  if (v.srcObject) v.srcObject = null;
+  v.removeAttribute('src'); try { v.load(); } catch (e) { }
+  v.remove();
+}
+function closeAnim(a) { if (a) for (const f of a.frames) if (f && f.close) f.close(); }
+function srcInfo(txt, bad) { const e = $('#srcInfo'); e.textContent = txt; e.classList.toggle('bad', !!bad); e.title = txt; }
+function srcError(msg) { srcInfo(msg, true); log(msg); }
+function commitSource(o, info) {
+  const prev = { vid, stream: camStream, anim: SRC.anim, url: SRC.url };
+  vid = o.vid || null; camStream = o.stream || null;
+  Object.assign(SRC, { kind: o.kind, el: o.el, w: o.w, h: o.h, aspect: o.w / o.h || 16 / 9, name: o.name, dur: o.dur, fps: o.fps || 30, url: o.url || null, anim: o.anim || null });
+  if (prev.vid && prev.vid !== vid) dropVideoEl(prev.vid);
+  if (prev.stream && prev.stream !== camStream) prev.stream.getTracks().forEach(t => t.stop());
+  if (prev.anim && prev.anim !== SRC.anim) closeAnim(prev.anim);
+  if (prev.url && prev.url !== SRC.url) URL.revokeObjectURL(prev.url);
+  srcInfo(info); sourceChanged();
+}
+function busySource() { if (!EXP.running) return false; srcError('Wait for the export to finish before switching sources.'); return true; }
+function useDemo() {
+  if (busySource()) return;
+  loadSeq++;
+  commitSource({ kind: 'demo', el: demoCv, w: 960, h: 540, name: 'demo', dur: 8 }, 'demo · 16:9 · animated');
+}
+const VIDEO_EXT = /\.(mp4|m4v|mov|webm|mkv|ogv|ogg|avi|3gp|mpe?g|ts)$/i, IMAGE_EXT = /\.(gif|a?png|jpe?g|webp|avif|bmp|svg|ico)$/i;
+function fileKind(f) {
+  if (/^video\//.test(f.type)) return 'video';
+  if (/^image\//.test(f.type)) return 'image';
+  return VIDEO_EXT.test(f.name) ? 'video' : IMAGE_EXT.test(f.name) ? 'image' : '';
+}
+async function useFile(f) {
+  if (!f || busySource()) return;
+  const seq = ++loadSeq, kind = fileKind(f), name = f.name.replace(/\.[^.]+$/, '') || 'source';
+  if (!kind) { srcError(`${f.name}: not a video or image this app recognises.`); return; }
+  srcInfo(`Opening ${f.name}…`);
+  try { if (kind === 'image') await openImage(f, seq, name); else await openVideo(f, seq, name); }
+  catch (e) { if (seq === loadSeq) srcError(`Couldn't open ${f.name}: ${e.message}`); console.error(e); }
+}
+function waitEvent(v, ok, ms) {
+  return new Promise(res => {
+    const t = setTimeout(() => fin('timeout'), ms);
+    const fin = r => { clearTimeout(t); v.removeEventListener(ok, onOk); v.removeEventListener('error', onErr); res(r); };
+    const onOk = () => fin('ok'), onErr = () => fin('error');
+    v.addEventListener(ok, onOk); v.addEventListener('error', onErr);
+  });
+}
+async function openVideo(f, seq, name) {
+  const url = URL.createObjectURL(f), v = newVideoEl();
+  const waiting = waitEvent(v, 'loadeddata', 30000); v.src = url;
+  const r = await waiting;
+  const gone = () => { dropVideoEl(v); URL.revokeObjectURL(url); };
+  if (seq !== loadSeq) { gone(); return; }
+  if (r !== 'ok' || !v.videoWidth) {
+    const code = v.error ? v.error.code : 0; gone();
+    if (r === 'timeout') throw new Error('the browser took over 30 s to read it. The container may be unusual or the file very large.');
+    if (r === 'ok') throw new Error('it has no picture track (audio only?).');
+    throw new Error(`this browser can't decode it${code === 4 ? '. The codec or container is unsupported here (phone videos are often HEVC/H.265, which many browsers can\'t play)' : ''}. Try MP4 (H.264) or WebM (VP9/AV1), or convert it first.`);
   }
-  vid.srcObject = null; vid.src = url;
-  vid.onloadedmetadata = () => {
-    Object.assign(SRC, { kind: 'video', el: vid, w: vid.videoWidth, h: vid.videoHeight, aspect: vid.videoWidth / vid.videoHeight || 16 / 9, name, dur: vid.duration, fps: 30 });
-    srcInfo(`${f.name} · ${vid.videoWidth}×${vid.videoHeight} · ${vid.duration.toFixed(2)} s`);
-    vid.play().catch(() => {}); estimateSrcFps(); sourceChanged();
-  };
-  vid.onerror = () => { log('This browser could not decode that video. Try MP4 (H.264) or WebM.'); useDemo(); };
+  // Recorder-made WebM often has no duration in its header; seeking far ahead makes the browser work it out.
+  if (!isFinite(v.duration) || v.duration <= 0) {
+    const d = waitEvent(v, 'durationchange', 4000); v.currentTime = 1e101; await d;
+    v.currentTime = 0; await waitEvent(v, 'seeked', 4000);
+  }
+  if (seq !== loadSeq) { gone(); return; }
+  const known = isFinite(v.duration) && v.duration > 0, dur = known ? v.duration : 10;
+  commitSource({ kind: 'video', el: v, vid: v, w: v.videoWidth, h: v.videoHeight, name, dur, url, fps: 30 },
+    `${f.name} · ${v.videoWidth}×${v.videoHeight} · ${known ? dur.toFixed(2) + ' s' : 'length unknown (export uses 10 s)'}`);
+  v.play().catch(() => { }); estimateSrcFps(v);
 }
 async function useCamera() {
+  if (busySource()) return;
+  const seq = ++loadSeq; let stream = null, v = null;
+  srcInfo('Starting camera…');
   try {
-    stopCam();
-    camStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
-    vid.src = ''; vid.srcObject = camStream; await vid.play();
-    Object.assign(SRC, { kind: 'camera', el: vid, w: vid.videoWidth, h: vid.videoHeight, aspect: vid.videoWidth / vid.videoHeight || 16 / 9, name: 'camera', dur: 0 });
-    srcInfo(`camera · ${vid.videoWidth}×${vid.videoHeight} · live (preview only)`); sourceChanged();
-  } catch (e) { log('Camera unavailable: ' + e.message); }
+    stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    v = newVideoEl(); v.srcObject = stream; await v.play();
+    if (!v.videoWidth) await waitEvent(v, 'resize', 3000);
+    if (seq !== loadSeq) { dropVideoEl(v); stream.getTracks().forEach(t => t.stop()); return; }
+    commitSource({ kind: 'camera', el: v, vid: v, stream, w: v.videoWidth || 640, h: v.videoHeight || 480, name: 'camera', dur: 0 },
+      `camera · ${v.videoWidth}×${v.videoHeight} · live (preview only)`);
+  } catch (e) {
+    if (v) dropVideoEl(v); if (stream) stream.getTracks().forEach(t => t.stop());
+    if (seq === loadSeq) srcError('Camera unavailable: ' + e.message);
+  }
 }
-function estimateSrcFps() {
+function estimateSrcFps(v) {
   if (!('requestVideoFrameCallback' in HTMLVideoElement.prototype)) return;
   let last = null; const d = [];
   const cb = (now, md) => {
+    if (SRC.el !== v) return;
     if (last && md.presentedFrames > last.f && md.mediaTime > last.m) d.push((md.mediaTime - last.m) / (md.presentedFrames - last.f));
     last = { m: md.mediaTime, f: md.presentedFrames };
-    if (d.length < 24 && SRC.kind === 'video') vid.requestVideoFrameCallback(cb);
-    else if (d.length) { d.sort((a, b) => a - b); const fr = 1 / d[d.length >> 1]; SRC.fps = clamp(Math.round(fr), 10, 120); }
+    if (d.length < 24) v.requestVideoFrameCallback(cb);
+    else { d.sort((a, b) => a - b); const fr = 1 / d[d.length >> 1]; SRC.fps = clamp(Math.round(fr), 10, 120); }
   };
-  vid.requestVideoFrameCallback(cb);
+  v.requestVideoFrameCallback(cb);
 }
+
+/* Images. Animated GIF, WebP and PNG are decoded frame by frame (ImageDecoder where the browser
+   has it, else a built-in GIF decoder) and play on the output clock, so exports keep their timing. */
+async function openImage(f, seq, name) {
+  let anim = null;
+  try { anim = await decodeAnimation(f); } catch (e) { console.warn('animation decode failed, using a still', e); }
+  if (seq !== loadSeq) { closeAnim(anim); return; }
+  if (anim && anim.frames.length > 1) {
+    commitSource({ kind: 'anim', el: anim.cv, w: anim.w, h: anim.h, name, dur: anim.dur, anim, fps: anim.fps },
+      `${f.name} · ${anim.w}×${anim.h} · ${anim.frames.length} frames · ${anim.dur.toFixed(2)} s (animated${anim.capped ? ', first ' + anim.frames.length + ' frames' : ''})`);
+    return;
+  }
+  closeAnim(anim);
+  const url = URL.createObjectURL(f);
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("this browser can't read that image.")); i.src = url; });
+  if (seq !== loadSeq) { URL.revokeObjectURL(url); return; }
+  commitSource({ kind: 'image', el: img, w: img.naturalWidth, h: img.naturalHeight, name, dur: 5, url },
+    `${f.name} · ${img.naturalWidth}×${img.naturalHeight} · still image`);
+}
+const ANIM_MAX_FRAMES = 1500, ANIM_MAX_BYTES = 600e6, ANIM_MAX_W = 1920;
+function animType(f) {
+  if (/^image\/(gif|webp|png|apng|avif)$/.test(f.type)) return f.type === 'image/apng' ? 'image/png' : f.type;
+  const m = /\.(gif|webp|a?png|avif)$/i.exec(f.name); if (!m) return '';
+  return { gif: 'image/gif', webp: 'image/webp', png: 'image/png', apng: 'image/png', avif: 'image/avif' }[m[1].toLowerCase()];
+}
+function animFrom(bitmaps, delays, w, h, capped) {
+  const starts = new Float64Array(bitmaps.length); let t = 0;
+  delays.forEach((d, i) => { starts[i] = t; t += d; });
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const meanDelay = t / bitmaps.length;
+  return { frames: bitmaps, starts, dur: t, w, h, cv, cur: -1, fps: clamp(Math.round(1 / meanDelay), 1, 120), capped };
+}
+const fixDelay = s => (!s || s < 0.011) ? 0.1 : s; // browsers play 0–10 ms GIF delays as 100 ms
+async function decodeAnimation(f) {
+  const type = animType(f); if (!type) return null;
+  // GIFs use the built-in decoder: it matches ImageDecoder pixel for pixel and is many times faster.
+  if (type !== 'image/gif' && typeof ImageDecoder !== 'undefined' && await ImageDecoder.isTypeSupported(type).catch(() => false)) {
+    const dec = new ImageDecoder({ data: await f.arrayBuffer(), type });
+    try {
+      await dec.tracks.ready;
+      const tr = dec.tracks.selectedTrack;
+      if (!tr || !tr.animated) return null;
+      await dec.completed.catch(() => { });
+      const bitmaps = [], delays = []; let w = 0, h = 0, sc = 1, capped = false;
+      for (let i = 0; i < tr.frameCount; i++) {
+        const { image } = await dec.decode({ frameIndex: i, completeFramesOnly: true });
+        if (i === 0) {
+          const W0 = image.displayWidth, H0 = image.displayHeight; sc = Math.min(1, ANIM_MAX_W / W0, Math.sqrt(ANIM_MAX_BYTES / (W0 * H0 * 4 * tr.frameCount)));
+          w = Math.max(2, Math.round(W0 * sc)); h = Math.max(2, Math.round(H0 * sc));
+        }
+        bitmaps.push(await createImageBitmap(image, sc < 1 ? { resizeWidth: w, resizeHeight: h, resizeQuality: 'medium' } : {}));
+        delays.push(fixDelay((image.duration || 0) / 1e6)); image.close();
+        if (bitmaps.length >= ANIM_MAX_FRAMES) { capped = i + 1 < tr.frameCount; break; }
+      }
+      return animFrom(bitmaps, delays, w, h, capped);
+    } finally { dec.close(); }
+  }
+  if (type !== 'image/gif') return null; // without ImageDecoder, animated WebP/PNG open as stills
+  const g = parseGif(new Uint8Array(await f.arrayBuffer()));
+  if (g.frames.length < 2) return null;
+  const sc = Math.min(1, ANIM_MAX_W / g.W, Math.sqrt(ANIM_MAX_BYTES / (g.W * g.H * 4 * g.frames.length)));
+  const w = Math.max(2, Math.round(g.W * sc)), h = Math.max(2, Math.round(g.H * sc)), bitmaps = [], delays = [];
+  for (const fr of g.frames.slice(0, ANIM_MAX_FRAMES)) {
+    bitmaps.push(await createImageBitmap(new ImageData(fr.data, g.W, g.H), sc < 1 ? { resizeWidth: w, resizeHeight: h, resizeQuality: 'medium' } : {}));
+    delays.push(fixDelay(fr.delay / 1000));
+  }
+  return animFrom(bitmaps, delays, w, h, g.frames.length > ANIM_MAX_FRAMES);
+}
+/* Minimal GIF decoder: LZW, local/global palettes, transparency, interlacing and the three disposal
+   methods. Returns full composited RGBA frames. */
+function parseGif(b) {
+  let p = 0;
+  const u16 = () => { const v = b[p] | (b[p + 1] << 8); p += 2; return v; };
+  const skip = () => { let s; while (p < b.length && (s = b[p++])) p += s; };
+  if (b[0] !== 0x47 || b[1] !== 0x49 || b[2] !== 0x46) throw new Error('not a GIF');
+  p = 6; const W = u16(), H = u16(), fl = b[p++]; p += 2;
+  let gct = null; if (fl & 0x80) { const n = 3 << ((fl & 7) + 1); gct = b.subarray(p, p + n); p += n; }
+  const frames = [], cvs = new Uint8ClampedArray(W * H * 4);
+  let gce = { disp: 0, delay: 0, trans: -1 };
+  while (p < b.length) {
+    const blk = b[p++];
+    if (blk === 0x3B) break;
+    if (blk === 0x21) {
+      const lbl = b[p++];
+      if (lbl === 0xF9) { const sz = b[p++], pf = b[p]; gce = { disp: (pf >> 2) & 7, delay: (b[p + 1] | (b[p + 2] << 8)) * 10, trans: (pf & 1) ? b[p + 3] : -1 }; p += sz; }
+      skip(); continue;
+    }
+    if (blk !== 0x2C) break;
+    const x0 = u16(), y0 = u16(), w = u16(), h = u16(), f2 = b[p++];
+    let ct = gct; if (f2 & 0x80) { const n = 3 << ((f2 & 7) + 1); ct = b.subarray(p, p + n); p += n; }
+    const minCode = b[p++], start = p; let tot = 0;
+    skip(); // first pass: measure the data sub-blocks
+    const data = new Uint8Array(p - start); { let q = start; let s; while ((s = b[q++])) { data.set(b.subarray(q, q + s), tot); tot += s; q += s; } }
+    const idx = gifLzw(data.subarray(0, tot), minCode, w * h);
+    const saved = gce.disp === 3 ? cvs.slice() : null;
+    const rows = []; if (f2 & 0x40) { for (const [s0, st] of [[0, 8], [4, 8], [2, 4], [1, 2]]) for (let r = s0; r < h; r += st) rows.push(r); } else for (let r = 0; r < h; r++) rows.push(r);
+    if (ct) for (let i = 0; i < h; i++) {
+      const py = y0 + rows[i]; if (py >= H) continue;
+      for (let c = 0; c < w; c++) {
+        const k = idx[i * w + c], px = x0 + c; if (k === gce.trans || px >= W) continue;
+        const o = (py * W + px) * 4; cvs[o] = ct[k * 3]; cvs[o + 1] = ct[k * 3 + 1]; cvs[o + 2] = ct[k * 3 + 2]; cvs[o + 3] = 255;
+      }
+    }
+    frames.push({ data: cvs.slice(), delay: gce.delay });
+    if (gce.disp === 2) { for (let y = y0; y < Math.min(H, y0 + h); y++) cvs.fill(0, (y * W + x0) * 4, (y * W + Math.min(W, x0 + w)) * 4); }
+    else if (saved) cvs.set(saved);
+    gce = { disp: 0, delay: 0, trans: -1 };
+  }
+  return { W, H, frames };
+}
+function gifLzw(data, minCode, n) {
+  const out = new Uint8Array(n), clear = 1 << minCode, eoi = clear + 1;
+  const prefix = new Uint16Array(4096), suffix = new Uint8Array(4096), stack = new Uint8Array(4097);
+  for (let i = 0; i < clear; i++) suffix[i] = i;
+  let size = minCode + 1, mask = (1 << size) - 1, next = eoi + 1, old = -1, first = 0, op = 0, bits = 0, cur = 0, dp = 0;
+  while (op < n) {
+    while (bits < size) { if (dp >= data.length) return out; cur |= data[dp++] << bits; bits += 8; }
+    let code = cur & mask; cur >>>= size; bits -= size;
+    if (code === clear) { size = minCode + 1; mask = (1 << size) - 1; next = eoi + 1; old = -1; continue; }
+    if (code === eoi) break;
+    if (old < 0) { first = suffix[code]; out[op++] = first; old = code; continue; }
+    const inCode = code; let sp = 0;
+    if (code >= next) { stack[sp++] = first; code = old; }
+    while (code > eoi) { stack[sp++] = suffix[code]; code = prefix[code]; }
+    first = suffix[code]; stack[sp++] = first;
+    while (sp > 0 && op < n) out[op++] = stack[--sp];
+    if (next < 4096) { prefix[next] = old; suffix[next] = first; next++; if (next > mask && size < 12) { size++; mask = (1 << size) - 1; } }
+    old = inCode;
+  }
+  return out;
+}
+function animFrameAt(a, t) {
+  t = ((t % a.dur) + a.dur) % a.dur;
+  let lo = 0, hi = a.starts.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (a.starts[m] <= t) lo = m; else hi = m - 1; }
+  return lo;
+}
+function paintAnim(a, i, cv) { const x = cv.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(a.frames[i], 0, 0, cv.width, cv.height); }
 
 /* ---------------- covers (default: a donut and a Barnsley fern) ---------------- */
 const COVER = { A: null, B: null, ver: 0, key: '', cv: null };
@@ -1386,6 +1745,7 @@ function flickerRows(fps) {
     rows.push(['Hidden noise', fps / P.kL, lim, ...st(fps / P.kL, lim)]);
   }
   if (P.colourOn && P.bHue > 0) rows.push(['Hue noise', fps / P.kC, 25, ...st(fps / P.kC, 25)]);
+  if (P.stereo !== 'off' && P.bEye > 0 && P.eMix > 0) { const lim = P.eHue >= 0.5 ? 25 : 42; rows.push(['Eye noise (swapping)', fps / 2, lim, ...st(fps / 2, lim)]); }
   if (P.coverOn && P.bCover > 0) { const k = P.coverUseB && P.coverCycle === 4 ? 4 : 2; rows.push(['Covers', fps / k, 56, ...st(fps / k, 56)]); }
   if (P.carrier === 'polarity' && P.polWin !== 3 && P.bVisible > 0) { const f = fps / 2; rows.push(['Calm areas', f, 45, ...(f >= 45 ? ['good', '✓ smooth grey'] : f >= 27 ? ['mid', '~ some shimmer'] : ['bad', '✗ flicker'])]); }
   return rows;
@@ -1449,16 +1809,24 @@ function ensurePreview() {
   }
 }
 function pushSource(engine, tSec) {
+  const el = SRC.el;
   if (SRC.kind === 'demo') drawDemo(demoCtx, 960, 540, ((tSec % SRC.dur) + SRC.dur) % SRC.dur);
-  else if (SRC.kind === 'video' || SRC.kind === 'camera') { if (vid.readyState < 2) return false; }
-  engine.setSource(SRC.el, SRC.el.videoWidth || SRC.el.naturalWidth || SRC.el.width, SRC.el.videoHeight || SRC.el.naturalHeight || SRC.el.height, U);
+  else if (SRC.kind === 'anim') { const i = animFrameAt(SRC.anim, tSec); if (i !== SRC.anim.cur) { paintAnim(SRC.anim, i, el); SRC.anim.cur = i; } }
+  else if (SRC.kind === 'video' || SRC.kind === 'camera') {
+    if (el.readyState < 2 || !el.videoWidth) return false;
+    if (el.videoWidth !== SRC.w || el.videoHeight !== SRC.h) { // cameras can change resolution after they start
+      Object.assign(SRC, { w: el.videoWidth, h: el.videoHeight, aspect: el.videoWidth / el.videoHeight }); S.needReset = true;
+    }
+  }
+  engine.setSource(el, el.videoWidth || el.naturalWidth || el.width, el.videoHeight || el.naturalHeight || el.height, U);
   return true;
 }
 function advance(n) {
   const fps = effFps();
   for (let i = 0; i < n; i++) {
     const live = SRC.kind === 'video' || SRC.kind === 'camera';
-    if (SRC.kind === 'demo' || (live && i === 0) || S.needPrep) { if (!pushSource(eng, eng.t / fps)) return false; S.needPrep = false; }
+    const animNew = SRC.kind === 'anim' && animFrameAt(SRC.anim, eng.t / fps) !== SRC.anim.cur;
+    if (SRC.kind === 'demo' || animNew || (live && i === 0) || S.needPrep) { if (!pushSource(eng, eng.t / fps)) return false; S.needPrep = false; }
     eng.step(U);
   }
   return true;
@@ -1492,7 +1860,11 @@ function loop(now) {
 }
 const VIEWS = [['Output', 0, 'The exported frames, exactly as they will play.'], ['Eye sim', 1, 'Temporal low-pass of the frame sequence at the output frame rate (ideal display): roughly what fusion leaves.'],
   ['Still attack', 2, 'The current frame blurred over 8 dots with contrast ×3: about the best someone studying a paused frame can extract.'],
-  ['Source', 3, 'The source after saturation, at dot resolution.'], ['Drive', 4, 'What steers the visible noise: brightness mixed with edges.'], ['Depth', 6, 'Depth map steering the stereo code (white = near or figure).'], ['Keys', 5, 'Key-renewal schedule: when each region swaps to its next noise key.']];
+  ['Source', 3, 'The source after saturation, at dot resolution.'], ['Drive', 4, 'What steers the visible noise: brightness mixed with edges.'], ['Depth', 6, 'Depth map steering the stereo code (white = near or figure).'],
+  ['Both eyes', 7, 'Each eye\'s temporal sim with the two eyes averaged at matching dots: roughly what binocular fusion leaves. Shown in both panels.'],
+  ['Still pair', 8, 'This one frame with the two eyes averaged: what free-viewing a paused stereo pair gives. Shown in both panels.'],
+  ['Keys', 5, 'Key-renewal schedule: when each region swaps to its next noise key.']];
+const STEREO_VIEWS = new Set([6, 7, 8]);
 function renderStatus() {
   const fps = effFps(), [mc, mt] = matchStatus(fps, HZ.snap);
   $('#status').innerHTML = `<span class="pill">frame <b>${eng.t}</b></span><span class="pill">${eng.eyes === 2 ? '2 × ' : ''}${eng.gw * eng.dot}×${eng.gh * eng.dot} · <b>${fps}</b> fps</span>` +
@@ -1573,7 +1945,11 @@ function makeProvider(videoEl) {
   // returns async (tSec) → [el, w, h] with the source at that time; caches by source frame
   if (SRC.kind === 'demo') { const c = document.createElement('canvas'); c.width = 960; c.height = 540; const x = c.getContext('2d'); return async t => { drawDemo(x, 960, 540, ((t % SRC.dur) + SRC.dur) % SRC.dur); return [c, 960, 540]; }; }
   if (SRC.kind === 'image') return async () => [SRC.el, SRC.w, SRC.h];
-  if (SRC.kind === 'camera') return async () => [vid, vid.videoWidth, vid.videoHeight];
+  if (SRC.kind === 'camera') { const v = SRC.el; return async () => [v, v.videoWidth, v.videoHeight]; }
+  if (SRC.kind === 'anim') {
+    const a = SRC.anim, c = document.createElement('canvas'); c.width = a.w; c.height = a.h; let last = -1;
+    return async t => { const i = animFrameAt(a, t); if (i !== last) { paintAnim(a, i, c); last = i; } return [c, a.w, a.h]; };
+  }
   let lastIdx = -1;
   return async t => {
     const fps = SRC.fps || 30, idx = Math.floor(clamp(t, 0, Math.max(0, SRC.dur - 1e-3)) * fps + 1e-6);
@@ -1596,9 +1972,9 @@ async function runAttacks() {
     atkEng.configure(gw, gh, 1, eyes); atkEng.reset(Ua); atkEng.setCover(coverCanvas(gw, gh));
     await prepVideoEl(atkVid);
     const prov = makeProvider(atkVid);
-    const T0 = SRC.kind === 'demo' ? eng.t / fps : SRC.kind === 'video' ? vid.currentTime : 0;
+    const T0 = SRC.kind === 'demo' ? eng.t / fps : SRC.kind === 'video' ? SRC.el.currentTime : SRC.kind === 'anim' ? eng.t / fps : 0;
     const warm = 24, n = gw * gh, codes = [], codesR = [], preps = {}, depths = {};
-    const lag = [P.kL, P.colourOn ? P.kC : 1, P.coverOn ? (P.coverUseB && P.coverCycle === 4 ? 4 : 2) : 1, P.carrier === 'polarity' ? P.polWin : 1].reduce((a, b) => a * b / gcd(a, b), 1);
+    const lag = cycleLcm();
     const need = new Set([0, Math.min(N - 1, lag), N >> 1, N - 1, Math.min(N - 1, P.delay | 0)]);
     for (let i = 0; i < warm + N; i++) {
       const [el, w, h] = await prov(T0 + i / fps);
@@ -1606,9 +1982,9 @@ async function runAttacks() {
       if (i >= warm) { const k = i - warm, c = atkEng.readCode(); codes.push(half(c, gw * eyes, gw, gh, 0)); if (eyes === 2) codesR.push(half(c, gw * eyes, gw, gh, 1)); if (need.has(k)) { preps[k] = atkEng.readPrep(); if (eyes === 2) depths[k] = atkEng.readDepth(); } }
       if (i % 8 === 7) await sleep(0);
     }
-    const sim = half(atkEng.readSim(), gw * eyes, gw, gh, 0);
-    renderAttacks({ codes, preps, sim, gw, gh, n, N, lag });
-    if (eyes === 2) renderStereoAttacks({ codes, codesR, depths, gw, gh, n, N });
+    const simAll = atkEng.readSim(), sim = half(simAll, gw * eyes, gw, gh, 0), simR = eyes === 2 ? half(simAll, gw * eyes, gw, gh, 1) : null;
+    renderAttacks({ codes, codesR: eyes === 2 ? codesR : null, depths, preps, sim, simR, gw, gh, n, N, lag });
+    if (eyes === 2 && P.sCode !== 'fusion') renderStereoAttacks({ codes, codesR, depths, gw, gh, n, N });
     $('#atkInfo').textContent = `${N} frames at ${gw}×${gh} dots, ${fps} fps, after ${warm} warm-up frames${SRC.kind === 'image' || SRC.kind === 'camera' ? ' (content held still)' : ''}.${eyes === 2 ? ' Single-image tiles show the left eye; the right eye measures the same.' : ''}`;
   } catch (e) { $('#atkInfo').textContent = 'Attack run failed: ' + e.message; console.error(e); }
   btn.disabled = false; ATK.running = false; markBusy(300);
@@ -1672,8 +2048,26 @@ function renderAttacks(R) {
   // 7. eye simulation
   const sY = chan(sim, n, 0), sA = chan(sim, n, 1), sB = chan(sim, n, 2), rN = ref(N - 1);
   const s7l = leakOf(sY, rN.L, w, h, [1, 2])[0], s7c = col ? (leakOf(sA, rN.a, w, h, [1, 2])[0] + leakOf(sB, rN.b, w, h, [1, 2])[0]) / 2 : 0;
-  tile('Eye simulation', 'Temporal low-pass at the output frame rate. Higher is clearer, but motion-defined form only shows in real playback.', linImg(fromLC(sY, sA, sB), 0),
+  tile(R.codesR ? 'Eye simulation · left eye' : 'Eye simulation', 'Temporal low-pass at the output frame rate. Higher is clearer, but motion-defined form only shows in real playback.', linImg(fromLC(sY, sA, sB), 0),
     fmtS(s7l, true, 'luma') + (col ? ' ' + fmtS(s7c, true, 'col') : ''));
+  if (!R.codesR) return;
+  /* two eyes: average them at matching dots (left at x + disparity, right at x), as binocular fusion does */
+  const dsp = new Int32Array(n);
+  if (P.sCode === 'depth' && R.depths[0]) { const dp = chan(R.depths[0], n, 0), Lv = P.depthLevels | 0; for (let i = 0; i < n; i++) { let z = dp[i]; if (Lv > 1) z = Math.round(z * (Lv - 1)) / (Lv - 1); dsp[i] = Math.round(z * P.maxDisp); } }
+  const at = i => { const x = i % w; return i - x + Math.min(w - 1, x + dsp[i]); };
+  const both = (ks) => { const o = new Float32Array(n * 3); for (const k of ks) { const L = codes[k], Rr = R.codesR[k]; for (let i = 0; i < n; i++) { const jl = at(i) * 4, jr = i * 4; for (let c = 0; c < 3; c++) o[i * 3 + c] += S2L8[L[jl + c]] + S2L8[Rr[jr + c]]; } } for (let i = 0; i < o.length; i++) o[i] /= 2 * ks.length; return o; };
+  const toLC = lin => { const Y = new Float32Array(n), A = new Float32Array(n), B = new Float32Array(n); for (let i = 0; i < n; i++) { const r = lin[i * 3], g = lin[i * 3 + 1], b = lin[i * 3 + 2], y = WL[0] * r + WL[1] * g + WL[2] * b; Y[i] = y; A[i] = PINV[0][0] * (r - y) + PINV[0][1] * (g - y) + PINV[0][2] * (b - y); B[i] = PINV[1][0] * (r - y) + PINV[1][1] * (g - y) + PINV[1][2] * (b - y); } return { Y, A, B }; };
+  const sp = both([0]), sps = score(toLC(sp), r0);
+  tile('Still pair, eyes fused', 'One paused stereo frame with the eyes averaged, as free-viewing it does. Steady eye noise cancels here; hidden, hue and swapping eye noise still mask it.', linImg(sp, 2),
+    fmtS(sps.l, false, 'luma') + (col ? ' ' + fmtS(sps.c, false, 'col') : ''));
+  const ba = both(codes.map((_, i) => i)), bas = score(toLC(ba), ref(N >> 1));
+  tile(`Both eyes, ${N} frames`, 'Every frame of both eyes averaged: the full eyes × frames fusion, where eye noise and every cancelling layer are gone. Compare with the one-eye long exposure.', linImg(ba, 2),
+    fmtS(bas.l, true, 'luma', 1) + (col ? ' ' + fmtS(bas.c, true, 'col', 1) : ''));
+  const rY = chan(R.simR, n, 0), rA = chan(R.simR, n, 1), rB = chan(R.simR, n, 2), bY = new Float32Array(n), bA = new Float32Array(n), bB = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const l = at(i); bY[i] = (sY[l] + rY[i]) / 2; bA[i] = (sA[l] + rA[i]) / 2; bB[i] = (sB[l] + rB[i]) / 2; }
+  const b7l = leakOf(bY, rN.L, w, h, [1, 2])[0], b7c = col ? (leakOf(bA, rN.a, w, h, [1, 2])[0] + leakOf(bB, rN.b, w, h, [1, 2])[0]) / 2 : 0;
+  tile('Eye simulation · both eyes', 'Each eye\'s temporal low-pass, then the eyes averaged. Assumes the eyes average like frames do; in practice strong brightness differences shimmer instead.', linImg(fromLC(bY, bA, bB), 0),
+    fmtS(b7l, true, 'luma') + (col ? ' ' + fmtS(b7c, true, 'col') : ''));
 }
 
 /* stereo attacks: what a computer recovers by matching the two eyes */
@@ -1867,19 +2261,48 @@ class EncSink {
       avc: { p444: ['avc1.f4002a', 'avc1.f40033'], std: ['avc1.640034', 'avc1.640033', 'avc1.64002a', 'avc1.4d0034', 'avc1.42e034', 'avc1.42e02a'] },
     }[kind];
     const lists = prefer444 ? [C.p444, C.std] : [C.std];
-    for (const mode of ['quantizer', 'variable']) for (const list of lists) for (const codec of list) {
-      const cfg = { codec, width: W, height: H, framerate: F, latencyMode: 'quality', bitrateMode: mode };
-      if (mode !== 'quantizer') cfg.bitrate = Math.round(Math.min(400e6, W * H * F * 3));
+    // isConfigSupported can say yes to a setup the encoder then rejects (hardware H.264 is the usual
+    // case), so each candidate also encodes one test frame before the export starts.
+    const qmax = kind === 'avc' ? 51 : 63, qq = clamp(q | 0, 0, qmax), tried = [];
+    // Bitrate mode: H.264 levels cap the bitrate (High 5.2 allows 300 Mb/s), and asking for more makes
+    // the encoder refuse outright, which is what broke MP4 exports at 1920 px and up.
+    const want = W * H * F * 3, rates = [...new Set([Math.min(kind === 'avc' ? 240e6 : 400e6, want), Math.min(80e6, want), Math.min(25e6, want)].map(Math.round))];
+    const modes = [['quantizer', 0], ...rates.map(r => ['variable', r])];
+    for (const [mode, rate] of modes) for (const hw of ['no-preference', 'prefer-software']) for (const list of lists) for (const codec of list) {
+      const cfg = { codec, width: W, height: H, framerate: F, latencyMode: 'quality', bitrateMode: mode, hardwareAcceleration: hw };
+      if (mode !== 'quantizer') cfg.bitrate = rate;
       if (kind === 'avc') cfg.avc = { format: 'avc' };
-      try { const s = await VideoEncoder.isConfigSupported(cfg); if (s.supported) return new EncSink(kind, W, H, F, cfg, q, list === C.p444); } catch (e) { }
+      let s; try { s = await VideoEncoder.isConfigSupported(cfg); } catch (e) { s = null; }
+      if (!s || !s.supported) continue;
+      const opt = mode === 'quantizer' ? { [kind]: { quantizer: qq } } : {};
+      const err = await EncSink.probe(cfg, opt, kind);
+      if (!err) return new EncSink(kind, W, H, F, cfg, q, list === C.p444);
+      tried.push(`${codec}${hw === 'prefer-software' ? ' (software)' : ''}: ${err.message || err}`);
     }
-    throw new Error(`No supported ${kind.toUpperCase()} encoder configuration at ${W}×${H}, ${F} fps in this browser.`);
+    if (tried.length) log('Encoder setups that failed a test frame:\n  ' + [...new Set(tried)].slice(0, 6).join('\n  '));
+    const big = kind === 'avc' && (W > 4096 || H > 2304) ? ' H.264 tops out near 4096 px wide; reduce the output width or use WebM.' : '';
+    throw new Error(`No working ${kind === 'avc' ? 'H.264 (MP4)' : kind.toUpperCase()} encoder at ${W}×${H}, ${F} fps in this browser.${big} AVI and PNG ZIP always work.`);
+  }
+  static async probe(cfg, opt, kind) {
+    let err = null, got = false, desc = false;
+    const enc = new VideoEncoder({ output: (chunk, meta) => { got = true; if (meta && meta.decoderConfig && meta.decoderConfig.description) desc = true; }, error: e => { err = err || e; } });
+    try {
+      enc.configure(cfg);
+      const vf = new VideoFrame(new Uint8Array(cfg.width * cfg.height * 4).fill(128), { format: 'RGBX', codedWidth: cfg.width, codedHeight: cfg.height, timestamp: 0 });
+      enc.encode(vf, Object.assign({ keyFrame: true }, opt)); vf.close();
+      await enc.flush();
+    } catch (e) { err = err || e; }
+    try { enc.close(); } catch (e) { }
+    if (err) return err;
+    if (!got) return new Error('the encoder produced no output');
+    if (kind === 'avc' && !desc) return new Error('no avcC record (MP4 needs one)');
+    return null;
   }
   constructor(kind, W, H, F, cfg, q, is444) {
     Object.assign(this, { kind, W, H, F, frames: [], desc: null, err: null, gop: Math.max(1, Math.round(F * 2)) });
     const qmax = kind === 'avc' ? 51 : 63, qq = clamp(q | 0, 0, qmax);
     this.opt = cfg.bitrateMode === 'quantizer' ? { [kind === 'vp9' ? 'vp9' : kind === 'av1' ? 'av1' : 'avc']: { quantizer: qq } } : {};
-    log(`Encoder: ${cfg.codec}${is444 ? ' (4:4:4)' : ' (4:2:0)'}, ${cfg.bitrateMode === 'quantizer' ? 'constant quantizer ' + qq : 'bitrate mode (quantizer unsupported here)'}`);
+    log(`Encoder: ${cfg.codec}${is444 ? ' (4:4:4)' : ' (4:2:0)'}${cfg.hardwareAcceleration === 'prefer-software' ? ', software' : ''}, ${cfg.bitrateMode === 'quantizer' ? 'constant quantizer ' + qq : `${Math.round(cfg.bitrate / 1e6)} Mb/s (this encoder has no quantizer mode, so Quantizer is ignored)`}`);
     this.enc = new VideoEncoder({
       output: (chunk, meta) => {
         const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d);
@@ -1892,7 +2315,7 @@ class EncSink {
     this.enc.configure(cfg);
   }
   async add(rgba, i) {
-    if (this.err) throw this.err;
+    if (this.err) throw new Error(`the ${this.kind === 'avc' ? 'H.264' : this.kind.toUpperCase()} encoder failed at frame ${i}: ${this.err.message || this.err}. Try another format, a lower width, or turn off "prefer 4:4:4".`);
     const vf = new VideoFrame(rgba, { format: 'RGBX', codedWidth: this.W, codedHeight: this.H, timestamp: Math.round(i * 1e6 / this.F), duration: Math.round(1e6 / this.F) });
     this.enc.encode(vf, Object.assign({ keyFrame: i % this.gop === 0 }, this.opt));
     vf.close();
@@ -1900,7 +2323,7 @@ class EncSink {
   }
   async finish() {
     await this.enc.flush(); if (this.err) throw this.err; this.enc.close();
-    this.frames.sort((a, b) => a.ts - b.ts);
+    // chunks stay in decode order, which is what both containers store
     if (this.kind === 'vp9') return { blob: muxWebM(this.frames, this.W, this.H, this.F, 'V_VP9', 'webm', null), ext: 'webm' };
     if (this.kind === 'av1') return { blob: muxWebM(this.frames, this.W, this.H, this.F, 'V_AV1', 'webm', this.desc), ext: 'webm' };
     if (!this.desc) throw new Error('H.264 encoder did not provide an avcC configuration record.');
@@ -2031,7 +2454,7 @@ function exportRange() {
   const li = parseFloat($('#tlen').value), len = Math.min(isFinite(li) && li > 0 ? li : Infinity, dur - t0);
   return [t0, len];
 }
-function cycleLcm() { return [P.kL, P.colourOn ? P.kC : 1, P.coverOn ? (P.coverUseB && P.coverCycle === 4 ? 4 : 2) : 1, P.carrier === 'polarity' ? P.polWin : 1].reduce((a, b) => a * b / gcd(a, b), 1); }
+function cycleLcm() { return [P.kL, P.colourOn ? P.kC : 1, P.coverOn ? (P.coverUseB && P.coverCycle === 4 ? 4 : 2) : 1, P.carrier === 'polarity' ? P.polWin : 1, P.stereo !== 'off' && P.bEye > 0 && P.eMix > 0 ? 2 : 1].reduce((a, b) => a * b / gcd(a, b), 1); }
 function exportFrames() { const [, len] = exportRange(), F = effFps(), L = cycleLcm(); return Math.max(L, Math.round(len * F / L) * L); }
 function updateEstimate() {
   if (!$('#estimate')) return;
@@ -2113,6 +2536,14 @@ const HOW = `
 <li><b>Antiphase</b> (experimental) gives the eyes opposite hidden and hue noise at every instant. If binocular combination partly averages, 60 Hz shimmer drops. A free-viewed still pair then averages away the mask, so it trades still secrecy for smoothness.</li>
 <li><b>Viewing.</b> Parallel (left | right) suits VR headsets and 3D TVs and small panels; cross-eyed suits larger panels. Fuse the guide dots first. For VR, tick <i>VR side-by-side</i> in Export to drop the gap and guides; headsets also run at 72–120 Hz, which helps every cancelling layer.</li>
 </ul>
+<h4>Fusing colour across eyes and frames</h4>
+<p>Each eye blends what it sees over a few frames, and the brain then blends the two eyes, at least partly. That gives a second place for noise to cancel. <b>Eye noise</b> is opposite in the two eyes: the left eye sees the picture plus a tint, the right eye the picture minus it, so only both eyes together see the picture. With a two-frame colour cycle on top, each eye alternates two colours and the four colours (two frames × two eyes) add up to the picture; this is the <i>Four-colour fusion</i> template.</p>
+<ul>
+<li><b>Steady</b> eye noise stays put in each eye, so one eye's video stays masked even when fully fused in time. A paused stereo pair viewed with both eyes cancels it, so pair it with hidden or hue noise (which cancel only in time).</li>
+<li><b>Swapping</b> eye noise also flips every frame: it masks single frames and paused pairs, and cancels both in time and between eyes. Mixing steady, swapping and ordinary time noise (<i>Full 2×2 secret</i>) masks a frame, one eye's video and a paused pair, and leaves the picture only for both eyes in motion.</li>
+<li>Binocular blending is weaker than temporal blending. Small hue differences tend to blend; large brightness differences between the eyes tend to shimmer (lustre) or rival instead. Lean the eye noise toward hue and keep it coarse. The <i>Both eyes</i> view and attack tiles assume ideal averaging, so treat them as an upper bound.</li>
+<li><i>Flat</i> binocular code keeps the eyes identical apart from eye noise. Eye noise also works with depth and lustre codes: it follows the depth surface, so it cancels at matching points.</li>
+</ul>
 <h4>What it cannot do</h4>
 <p>Whatever your eye extracts from about 80 ms of frames, a computer can extract too. The Attacks tab shows each route: averaging recovers the cancelling layers, frame-to-frame correlation recovers the dynamics, and subtracting frames one key-cycle apart recovers motion when keys repeat. The protection is against someone studying single frames, which the dynamics layer meets exactly and the cancelling layers meet as well as their ratio allows.</p>
 <h4>Exporting</h4>
@@ -2121,6 +2552,7 @@ const HOW = `
 <li>Lossy codecs blur noise and break cancellation. Use a low quantizer (VP9/AV1 0–8, H.264 0–16), 2 px dots, blocky hidden noise and 2×2-aligned hue noise (the <i>Codec-safe</i> preset). Then open the file under <i>Inspect a file</i> to see what survived.</li>
 <li><i>Prefer 4:4:4</i> tries a full-colour-resolution profile; ordinary 4:2:0 halves colour resolution and smears fine hue noise.</li>
 <li>Audio is not carried over.</li>
+<li>Before an export starts, each candidate encoder setup encodes a test frame, so a setup the browser claims but can't run is skipped instead of failing midway. H.264 has a bitrate ceiling and tops out near 4096 px wide; above that, use WebM, AVI or PNG ZIP.</li>
 </ul>`;
 
 /* =====================================================================
@@ -2131,7 +2563,35 @@ function onParams(keys) {
   refreshU();
   if (keys.includes('budget-live')) { S.dirty = true; return; }
   if (keys.some(k => ['dot', 'width', 'seed', 'preset', 'stereo'].includes(k))) S.needReset = true;
-  renderTiming(); updateEstimate(); S.dirty = true;
+  renderTiming(); updateEstimate(); syncViewTabs(); S.dirty = true;
+}
+function syncViewTabs() {
+  const mono = P.stereo === 'off';
+  $$('#viewTabs button').forEach(b => { b.hidden = mono && STEREO_VIEWS.has(+b.dataset.v); });
+  if (mono && STEREO_VIEWS.has(S.viewMode)) $('#viewTabs button[data-v="0"]').click();
+}
+/* side panels: rails on wide screens (state remembered), bottom sheets on narrow ones */
+const UI_KEY = 'phantom-static-ui', narrow = () => matchMedia('(max-width:980px)').matches;
+function initSides() {
+  let st = {}; try { st = JSON.parse(localStorage.getItem(UI_KEY) || '{}'); } catch (e) { }
+  const app = $('#app');
+  app.classList.toggle('lc', !!st.lc); app.classList.toggle('rc', !!st.rc);
+  const save = () => { try { localStorage.setItem(UI_KEY, JSON.stringify({ lc: app.classList.contains('lc'), rc: app.classList.contains('rc') })); } catch (e) { } };
+  const sheet = (side, open) => {
+    for (const k of ['L', 'R']) { const on = k === side ? open : false; $('#side' + k).classList.toggle('open', on); $('#tgl' + k).classList.toggle('on', on); }
+    document.body.classList.toggle('sheet', open);
+    if (open) $('main').scrollIntoView({ block: 'start' });
+    S.dirty = true;
+  };
+  const toggle = (side, fromHeader) => {
+    if (narrow()) { sheet(side, !$('#side' + side).classList.contains('open')); return; }
+    const c = side === 'L' ? 'lc' : 'rc'; app.classList.toggle(c); save(); S.dirty = true;
+    void fromHeader;
+  };
+  $$('[data-side]').forEach(b => b.addEventListener('click', () => toggle(b.dataset.side, b.classList.contains('hbtn'))));
+  $('#foldAll').onclick = () => $$('details.grp').forEach(d => { d.open = false; });
+  matchMedia('(max-width:980px)').addEventListener('change', () => sheet('L', false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('sheet')) sheet('L', false); });
 }
 function setPlaying(on) { S.playing = on; $('#playBtn').textContent = on ? '⏸' : '▶'; if (on) S.t0 = performance.now() - eng.t * 1000 / effFps(); S.dirty = true; }
 function init() {
@@ -2147,20 +2607,21 @@ function init() {
   $('#covA').addEventListener('change', loadCov('A')); $('#covB').addEventListener('change', loadCov('B'));
   $('#covReset').addEventListener('click', () => { COVER.A = COVER.B = null; COVER.ver++; S.needReset = true; S.dirty = true; });
   $('#pane-how').innerHTML = HOW;
+  initSides();
   const vt = $('#viewTabs');
   VIEWS.forEach(([name, id]) => { const b = document.createElement('button'); b.textContent = name; b.dataset.v = id; if (id === 0) b.classList.add('on'); b.onclick = () => { S.viewMode = id; $$('#viewTabs button').forEach(x => x.classList.toggle('on', +x.dataset.v === id)); S.dirty = true; if (!S.playing) render(); }; vt.appendChild(b); });
   $$('#lowerTabs button').forEach(b => b.onclick = () => { $$('#lowerTabs button').forEach(x => x.classList.toggle('on', x === b)); $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + b.dataset.p)); });
   try { eng = new Engine(view); }
   catch (e) { $('#stage').innerHTML = `<div style="padding:30px;color:var(--bad)">${esc(e.message)}</div>`; console.error(e); return; }
   onChangeHooks.push(onParams);
-  refreshU(); renderBudget(); renderTiming(); markPreset(); updateEstimate();
+  refreshU(); renderBudget(); renderTiming(); markPreset(); updateEstimate(); syncViewTabs();
   $('#srcDemo').onclick = useDemo;
-  $('#srcFile').onchange = e => useFile(e.target.files[0]);
+  $('#srcFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; useFile(f); }; // cleared so the same file can be picked again
   $('#srcCam').onclick = useCamera;
   const drop = $('#drop');
   ['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if (ev === 'drop' || e.target === document.documentElement) drop.classList.remove('over'); }));
-  document.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f && /^(video|image)\//.test(f.type)) useFile(f); });
+  document.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) useFile(f); });
   $('#playBtn').onclick = () => setPlaying(!S.playing);
   $('#stepBtn').onclick = () => { setPlaying(false); };
   $('#stepBtn').addEventListener('click', () => { S.dirty = true; });
@@ -2171,7 +2632,7 @@ function init() {
   $('#vrSbs').onchange = updateEstimate;
   $('#fmt').onchange = updateEstimate; $('#t0').oninput = updateEstimate; $('#tlen').oninput = updateEstimate;
   $('#expBtn').onclick = doExport; $('#expCancel').onclick = () => { EXP.cancel = true; };
-  $('#inspFile').onchange = e => inspLoad(e.target.files[0]);
+  $('#inspFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; inspLoad(f); };
   $('#inspPos').oninput = inspShow; $('#inspFps').oninput = () => { inspRange(); inspShow(); };
   $('#inspN').onchange = () => { inspRange(); inspShow(); }; $('#inspMode').onchange = () => inspDraw();
   $('#hzVal').textContent = '~60 Hz';
@@ -2196,7 +2657,7 @@ init();
 // App shell: About panel, update buttons and offline support. Kept apart
 // from the app script above so the two can change independently.
 (() => {
-const APP_BUILD = '1.0 (2026.12.04)';
+const APP_BUILD = '1.1 (2026.12.05)';
 const REPO = 'sonusario/phantom_static';
 const $ = id => document.getElementById(id);
 const el = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k === 'onclick') e.onclick = v; else e.setAttribute(k, v); } e.append(...kids); return e; };
