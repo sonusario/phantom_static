@@ -93,6 +93,10 @@ details.grp>summary::-webkit-details-marker{display:none}
 details.grp>summary .t{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--acc);font-weight:700}
 details.grp>summary .s{color:var(--dim);font-size:11.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 details.grp>summary .chev{color:var(--dim);font-size:10px;transition:transform .15s}
+.rst{background:none;border:1px solid var(--line2);border-radius:6px;color:var(--mute);cursor:pointer;font-size:11.5px;padding:1px 7px;line-height:1.5;white-space:nowrap}
+.rst:hover:not(:disabled){color:var(--text);border-color:var(--acc)}
+.rst:disabled{opacity:.3;cursor:default}
+.sec-h .rst{margin-left:8px}
 details.grp[open]>summary .chev{transform:rotate(90deg)}
 .gb{padding:0 15px 13px}
 .row{display:grid;grid-template-columns:1fr auto;gap:3px 8px;margin:9px 0 0;align-items:center}
@@ -214,12 +218,12 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
   <button class="rail" data-side="L" title="Show templates and the gamut budget">☰ Templates · budget</button>
   <div class="side-b">
   <section class="sec">
-    <div class="sec-h"><h3>Templates</h3><span id="presetNow"></span></div>
+    <div class="sec-h"><h3>Templates</h3><span style="flex:1"></span><span id="presetNow"></span><button class="rst" id="resetAll" title="Put every section back to this template's values">↺ Reset all</button></div>
     <div class="note" style="margin:-4px 0 8px">Switching keeps every setting the new template doesn't define. Badge = still-frame secrecy.</div>
     <div class="presets" id="presets"></div>
   </section>
   <section class="sec">
-    <div class="sec-h"><h3>Gamut budget</h3><span>drag the dividers</span></div>
+    <div class="sec-h"><h3>Gamut budget</h3><span style="flex:1;text-align:right">drag the dividers</span><button class="rst" data-reset="budget" title="Reset the budget to the template's values">↺</button></div>
     <div class="bar" id="bar"></div>
     <div class="legend" id="legend"></div>
     <div class="readout" id="readout"></div>
@@ -543,7 +547,7 @@ function buildPanels() {
   const host = $('#panels');
   for (const g of GROUPS) {
     const det = document.createElement('details'); det.className = 'grp'; det.id = 'grp_' + g.id; if (g.open) det.open = true;
-    det.innerHTML = `<summary><span class="t">${g.t}</span><span class="s">${g.s}</span><span class="chev">▶</span></summary><div class="gb" id="g_${g.id}"></div>`;
+    det.innerHTML = `<summary><span class="t">${g.t}</span><span class="s">${g.s}</span><button class="rst" data-reset="${g.id}" title="Reset this section to the template's values">↺</button><span class="chev">▶</span></summary><div class="gb" id="g_${g.id}"></div>`;
     host.appendChild(det);
   }
   for (const d of DEFS) {
@@ -778,7 +782,21 @@ function applyPreset(i) {
 }
 const IGNORE_FOR_MATCH = new Set(['width', 'fps', 'seed']);
 function presetMatches(i) { const full = { ...BASE, ...PRESETS[i].o }; return Object.keys(full).every(k => IGNORE_FOR_MATCH.has(k) || sameVal(full[k], P[k])); }
+/* Reset buttons: a section (or the budget, or everything) goes back to the active template's values. */
+const templateVals = () => ({ ...BASE, ...(PRESETS[activePreset] || { o: {} }).o });
+const sectionKeys = id => id === 'budget' ? SEGS.map(g => g.k) : id === 'all' ? Object.keys(BASE) : DEFS.filter(d => d.g === id).map(d => d.k);
+function resetSection(id) {
+  const T = templateVals(), keys = sectionKeys(id);
+  for (const k of keys) P[k] = T[k];
+  changed(['preset']); // 'preset' also restarts the engine, so seed, dot and layout changes take effect
+}
+function markResets() {
+  const T = templateVals();
+  $$('[data-reset]').forEach(b => { b.disabled = sectionKeys(b.dataset.reset).every(k => sameVal(T[k], P[k])); });
+  const all = $('#resetAll'); if (all) all.disabled = presetMatches(activePreset) && sameVal(T.width, P.width) && sameVal(T.fps, P.fps) && sameVal(T.seed, P.seed);
+}
 function markPreset() {
+  markResets();
   const hit = activePreset, exact = presetMatches(hit);
   $$('.pcard').forEach(c => { const on = +c.dataset.i === hit; c.classList.toggle('on', on); c.classList.toggle('edited', on && !exact); });
   const pn = $('#presetNow'); if (pn) pn.textContent = PRESETS[hit].n + (exact ? '' : ' · edited');
@@ -2632,6 +2650,11 @@ function init() {
   $('#covReset').addEventListener('click', () => { COVER.A = COVER.B = null; COVER.ver++; S.needReset = true; S.dirty = true; });
   $('#pane-how').innerHTML = HOW;
   initSides();
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-reset], #resetAll'); if (!b) return;
+    e.preventDefault(); e.stopPropagation(); // inside a <summary>: don't fold the section
+    resetSection(b.id === 'resetAll' ? 'all' : b.dataset.reset);
+  }, true);
   const vt = $('#viewTabs');
   VIEWS.forEach(([name, id]) => { const b = document.createElement('button'); b.textContent = name; b.dataset.v = id; if (id === 0) b.classList.add('on'); b.onclick = () => { S.viewMode = id; $$('#viewTabs button').forEach(x => x.classList.toggle('on', +x.dataset.v === id)); S.dirty = true; if (!S.playing) render(); }; vt.appendChild(b); });
   $$('#lowerTabs button').forEach(b => b.onclick = () => { $$('#lowerTabs button').forEach(x => x.classList.toggle('on', x === b)); $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + b.dataset.p)); });
