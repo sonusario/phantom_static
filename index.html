@@ -169,9 +169,15 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
   header{overflow:hidden}
   .logo{font-size:12px;letter-spacing:.08em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hbtn,.about-btn{padding:4px 9px}
-  .stage{max-height:42vh}
+  /* the picture comes first and always fits the screen; source and view controls follow it */
+  #outCard{display:flex;flex-direction:column}
+  #outCard>.card-b{display:contents}
+  #outCard .stage{order:-1;margin:8px 8px 0;max-height:calc(100vh - 50px - 64px);max-height:calc(100svh - 50px - 64px)}
+  #outCard>.card-h{border-top:1px solid var(--line);border-bottom:0;margin-top:8px}
+  #outCard .tool,#outCard .status{margin:8px 10px 0!important}
+  #outCard .status:last-child{margin-bottom:10px!important}
   body.sheet .out-extra{display:none}
-  body.sheet .stage{max-height:calc(40vh - 30px)}
+  body.sheet #outCard .stage{max-height:calc(40vh - 34px);margin-bottom:8px}
 }
 @media (min-width:981px){.side-x .m{display:none}}
 @media (max-width:980px){.side-x .d{display:none}}
@@ -1797,7 +1803,15 @@ function outDims() { return dimsFor(P.width); }
 function previewDims() {
   const sel = $('#pvSize').value;
   if (sel === 'out') return outDims();
-  if (sel === 'fit') { const avail = ($('#stage').clientWidth - 2) * devicePixelRatio, per = P.stereo !== 'off' ? (avail - (P.gap | 0)) / 2 : avail; return dimsFor(Math.min(P.width, Math.max(160, per))); }
+  if (sel === 'fit') {
+    // largest size where the whole output (both eyes, the gap and the guide band) fits the stage's width and height
+    const [aw, ah] = stageRoom(), stereo = P.stereo !== 'off';
+    const perW = stereo ? (aw - (P.gap | 0)) / 2 : aw, perH = ah - (stereo && P.guides ? 16 : 0);
+    const u = unitPx(), w = Math.min(P.width, perW, Math.floor(perH / u) * u * SRC.aspect);
+    let [W, H] = dimsFor(Math.max(u, w));
+    while (H > perH && W > u) [W, H] = dimsFor(W - u);
+    return [W, H];
+  }
   return dimsFor(Math.min(+sel, 4096));
 }
 function refreshU() { U = deriveU(P, effFps()); S.needPrep = true; }
@@ -1832,7 +1846,17 @@ function advance(n) {
   return true;
 }
 function render() { if (eng.display(S.viewMode, U)) sizeView(); renderStatus(); }
-function sizeView() { view.style.width = (eng.cv.width / devicePixelRatio) + 'px'; view.style.height = (eng.cv.height / devicePixelRatio) + 'px'; }
+/* room inside the stage in canvas pixels: its width, and its max height (the stage grows to fit its canvas) */
+function stageRoom() {
+  const st = $('#stage'), dpr = devicePixelRatio, mh = parseFloat(getComputedStyle(st).maxHeight);
+  return [Math.max(32, (st.clientWidth - 2) * dpr), Math.max(32, ((isFinite(mh) ? mh : innerHeight * 0.6) - 2) * dpr)];
+}
+// Never larger than the stage: a fixed preview size that doesn't fit is shown scaled down rather than cut off.
+function sizeView() {
+  const [aw, ah] = stageRoom(), k = Math.min(1, aw / eng.cv.width, ah / eng.cv.height);
+  view.style.width = (eng.cv.width * k / devicePixelRatio) + 'px'; view.style.height = (eng.cv.height * k / devicePixelRatio) + 'px';
+}
+addEventListener('resize', () => { if (eng) { sizeView(); S.dirty = true; } });
 function half(a, ew, gw, gh, eye, comps = 4) { if (ew === gw) return a; const o = new a.constructor(gw * gh * comps), row = gw * comps; for (let y = 0; y < gh; y++) o.set(a.subarray((y * ew + eye * gw) * comps, (y * ew + eye * gw) * comps + row), y * row); return o; }
 function loop(now) {
   requestAnimationFrame(loop);
@@ -2581,11 +2605,11 @@ function initSides() {
     for (const k of ['L', 'R']) { const on = k === side ? open : false; $('#side' + k).classList.toggle('open', on); $('#tgl' + k).classList.toggle('on', on); }
     document.body.classList.toggle('sheet', open);
     if (open) $('main').scrollIntoView({ block: 'start' });
-    S.dirty = true;
+    S.dirty = true; requestAnimationFrame(() => { if (eng) sizeView(); });
   };
   const toggle = (side, fromHeader) => {
     if (narrow()) { sheet(side, !$('#side' + side).classList.contains('open')); return; }
-    const c = side === 'L' ? 'lc' : 'rc'; app.classList.toggle(c); save(); S.dirty = true;
+    const c = side === 'L' ? 'lc' : 'rc'; app.classList.toggle(c); save(); S.dirty = true; requestAnimationFrame(() => { if (eng) sizeView(); });
     void fromHeader;
   };
   $$('[data-side]').forEach(b => b.addEventListener('click', () => toggle(b.dataset.side, b.classList.contains('hbtn'))));
@@ -2657,7 +2681,7 @@ init();
 // App shell: About panel, update buttons and offline support. Kept apart
 // from the app script above so the two can change independently.
 (() => {
-const APP_BUILD = '1.1 (2026.12.05)';
+const APP_BUILD = '1.2 (2026.12.05)';
 const REPO = 'sonusario/phantom_static';
 const $ = id => document.getElementById(id);
 const el = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k === 'onclick') e.onclick = v; else e.setAttribute(k, v); } e.append(...kids); return e; };
