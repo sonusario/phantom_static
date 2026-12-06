@@ -508,6 +508,7 @@ const DEFS = [
   { g: 'eyes', k: 'eSlope', l: 'Eye-noise coarse emphasis', t: 'range', min: -0.5, max: 1.5, step: 0.05, v: 0.5 },
   { g: 'stereo', k: 'gap', l: 'Gap between panels (px)', t: 'select', v: 16, o: [0, 8, 16, 32, 64], show: isPair },
   { g: 'stereo', k: 'lockFrame', l: 'Fusion lock frame', t: 'check', v: false, show: isPair },
+  { g: 'stereo', k: 'thirds', l: 'Thirds grid', t: 'check', v: false, show: isStereo },
   { g: 'stereo', k: 'guides', l: 'Fusion guide dots', t: 'check', v: true, show: isStereo, d: 'Relax or cross your eyes until the two dots become three; fuse the middle one. Parallel viewing works best with panels under ~6 cm wide on screen. Turn off guides and gap for VR exports.' },
   { g: 'timing', k: 'fps', l: 'Output frame rate', t: 'select', v: 'auto', o: [['auto', 'Auto: match this display'], 24, 30, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165, 180, 240] },
   { g: 'timing', k: 'kL', l: 'Hidden-noise cycle (frames)', t: 'select', v: 2, o: [2, 3, 4, 6, 8], d: 'Brightness noise sums to zero over this many frames. 2 cancels fastest; longer cycles stop simple pair-averaging but flicker slower.' },
@@ -882,7 +883,7 @@ let activePreset = 0;
 /* Template switching as a state machine: state = defaults ⊕ template ⊕ your preferences (viewing method,
    output width, frame rate, seed). Whatever you changed before is dropped, so nothing from an earlier
    template or edit can linger. With "Keep my tweaks" on, edited tuning values ride along instead. */
-const KEEP_ACROSS = new Set(['view', 'width', 'fps', 'seed']);
+const KEEP_ACROSS = new Set(['view', 'thirds', 'width', 'fps', 'seed']);
 const TWEAKS = { keep: false };
 /* Layer switches, the budget and the filters belong to the template. Carrying them over made a layer you
    had switched on (colour, eye noise, a filter, a second form) follow you into every later template, and
@@ -1381,7 +1382,7 @@ void main(){ o = vec4(toLin3(texelFetch(uCode, ivec2(gl_FragCoord.xy), 0).rgb), 
 // 8. display: one panel, or two eye panels (parallel L|R or cross R|L) with a gap and fusion guides
 FS.display = GLSL_COMMON + GLSL_STAGGER + `
 uniform sampler2D uCode, uSim, uLin, uPrep0, uPrep2, uA; uniform vec2 uGrid; uniform float uDot, uAtkLod, uAtkGain, uGap, uBand;
-uniform int uMode, uEyes, uCross, uGuides, uSCode, uMaxDisp, uDepthLevels, uMagic, uLock; uniform float uSep0, uSepMu;
+uniform int uMode, uEyes, uCross, uGuides, uSCode, uMaxDisp, uDepthLevels, uMagic, uLock, uThirds; uniform float uSep0, uSepMu;
 out vec4 o;
 /* Viewing check: a random-dot square that floats toward you when your viewing method matches the
    Parallel / Cross-eyed setting, and sinks behind the page when it doesn't. */
@@ -1450,6 +1451,10 @@ void main(){
   }
   else if (uMode == 9) c = vec3(uMagic == 1 ? checkMagic(p, G) : uEyes == 2 ? checkPair(p, eye, G) : checkDot(p, 0));
   else c = mix(vec3(0.08), hue(staggerAt(p, G))*0.85 + 0.1, 0.9);
+  if (uThirds == 1 && uMode != 9){ // rule-of-thirds grid, the same in each eye's panel so it fuses
+    ivec2 a = G/3, b = (G*2)/3;
+    if (p.x == a.x || p.x == b.x || p.y == a.y || p.y == b.y) c = mix(c, vec3(1.0, 0.2, 0.2), 0.8);
+  }
   o = vec4(c, 1.0);
 }`;
 
@@ -1662,7 +1667,7 @@ class Engine {
     this.P.display.use({ uCode: this.code, uSim: this.sim[this.simCur][2], uLin: this.lin, uPrep0: this.prep0, uPrep2: this.prep2[this.p2], uA: this.aView || this.aTex,
       uGrid: [this.gw, this.gh], uDot: dd, uAtkLod: U.atkLod, uAtkGain: 3.0, uMode: mode, uStagger: U.frame.uStagger, uStaggerSize: U.frame.uStaggerSize, uSeed: U.seed,
       uEyes: this.eyes, uCross: L.cross, uGap: this.eyes === 2 ? Math.round(L.gap * dd / this.dot) : 0, uBand: this.eyes === 2 || U.magic ? ch - this.gh * dd : 0, uGuides: L.guides,
-      uMagic: U.magic ? 1 : 0, uSep0: U.frame.uSep0, uSepMu: U.frame.uSepMu, uLock: U.lock ? 1 : 0,
+      uMagic: U.magic ? 1 : 0, uSep0: U.frame.uSep0, uSepMu: U.frame.uSepMu, uLock: U.lock ? 1 : 0, uThirds: U.thirds ? 1 : 0,
       uSCode: U.frame.uSCode, uMaxDisp: U.frame.uMaxDisp, uDepthLevels: U.frame.uDepthLevels });
     this.draw();
     return resized;
@@ -1778,7 +1783,7 @@ function deriveU(p, fps) {
     uPost: p.post | 0, uThr: p.thresh ? 1 : 0, uThrLvl: p.threshLvl, uThrAdapt: p.threshAdapt ? 1 : 0, uDither: DITHER_ID[p.dither] || 0 };
   filt.on = !!(filt.uQT || filt.uRegMode || filt.uHueMode || filt.uPost > 1 || filt.uThr);
   return {
-    filt, magic, lock: pair && !!p.lockFrame, regEdge: p.regEdge, regClose: p.regClose | 0, driveSrc: { mix: 0, motion: 1, both: 2 }[p.driveSrc] || 0,
+    filt, magic, lock: pair && !!p.lockFrame, thirds: (pair || magic) && !!p.thirds, regEdge: p.regEdge, regClose: p.regClose | 0, driveSrc: { mix: 0, motion: 1, both: 2 }[p.driveSrc] || 0,
     seed: p.seed >>> 0,
     sat: col ? p.satBoost : 1, clarity: p.clarity, detail: p.detail, lodC: p.cBlur > 0 ? Math.log2(Math.max(1, p.cBlur)) : 0,
     edgeGain: p.edgeGain, driveEdge: ['off', 'snow'].includes(p.carrier) && p.stereo === 'off' && !two ? 0 : p.driveEdge,
@@ -3363,6 +3368,7 @@ const TIPS = {
   eMix: 'Steady eye noise keeps one eye\'s video masked; swapping noise also flips every frame and masks stills. Mixing both is the full 2×2 code.',
   eGrain: 'Smallest grain of the eye noise.', eCoarse: 'Largest scale of the eye noise.', eSlope: 'Weights coarse versus fine eye noise.',
   gap: 'Space between the two panels. A small gap is easier for parallel viewing; VR needs none.',
+  thirds: 'Draws a rule-of-thirds grid (two lines each way) over each eye\'s panel, or over the magic-eye picture. Both eyes get the same lines, so they fuse into one grid that helps you hold parallel or cross-eyed view and judge framing. It is burned into exports while on. Trade-off: the lines cover a few dots of the picture.',
   lockFrame: 'A still border of identical black-and-white dots around both panels. It gives your eyes something fixed to lock onto, so parallel or cross-eyed fusion holds while the noise inside changes. Costs a thin strip of picture at each edge.',
   guides: 'Two dots to fuse into one before you look at the picture (for a pair, one over each panel; for a magic eye, one strip width apart).',
   fps: 'Frames per second of the output. Match your display (or an exact divisor) or the cancelling layers stop cancelling. Higher rates hide more but make bigger files.',
@@ -3506,7 +3512,7 @@ init();
 // App shell: About panel, update buttons and offline support. Kept apart
 // from the app script above so the two can change independently.
 (() => {
-const APP_BUILD = '2.3 (2026.12.06)';
+const APP_BUILD = '2.4 (2026.12.06)';
 const REPO = 'sonusario/phantom_static';
 const $ = id => document.getElementById(id);
 const el = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k === 'onclick') e.onclick = v; else e.setAttribute(k, v); } e.append(...kids); return e; };
