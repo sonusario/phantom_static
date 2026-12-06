@@ -229,7 +229,8 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
   <div class="side-b">
   <section class="sec">
     <div class="sec-h"><h3>Templates</h3><span style="flex:1"></span><span id="presetNow"></span><button class="rst" id="resetAll" title="Put every section back to this template's values">↺ Reset all</button></div>
-    <div class="note" style="margin:-4px 0 8px">A template sets which layers are on and the budget; your tuning of other settings carries over. Badge = still-frame secrecy.</div>
+    <div class="note" style="margin:-4px 0 8px">Picking a template sets every setting to that template, except how you look (parallel / cross-eyed), output width, frame rate and seed. Badge = still-frame secrecy.</div>
+    <label class="note" id="keepL" style="display:flex;gap:7px;align-items:center;margin:0 0 8px"><input type="checkbox" id="keepTweaks"> Keep my tweaks when switching (layers and budget still follow the template)</label>
     <div class="presets" id="presets"></div>
   </section>
   <section class="sec">
@@ -382,6 +383,7 @@ function segOn(k) {
   if (k === 'bEye') return isPair();
   return true;
 }
+const LAYER_ON = {};
 const budgetSum = () => SEGS.reduce((s, g) => s + (segOn(g.k) ? P[g.k] : 0), 0);
 
 /* ---------------- parameter definitions ---------------- */
@@ -505,6 +507,7 @@ const DEFS = [
   { g: 'eyes', k: 'eCoarse', l: 'Eye-noise coarsest scale (dots)', t: 'select', v: 64, o: [8, 16, 32, 64, 128, 256] },
   { g: 'eyes', k: 'eSlope', l: 'Eye-noise coarse emphasis', t: 'range', min: -0.5, max: 1.5, step: 0.05, v: 0.5 },
   { g: 'stereo', k: 'gap', l: 'Gap between panels (px)', t: 'select', v: 16, o: [0, 8, 16, 32, 64], show: isPair },
+  { g: 'stereo', k: 'lockFrame', l: 'Fusion lock frame', t: 'check', v: false, show: isPair },
   { g: 'stereo', k: 'guides', l: 'Fusion guide dots', t: 'check', v: true, show: isStereo, d: 'Relax or cross your eyes until the two dots become three; fuse the middle one. Parallel viewing works best with panels under ~6 cm wide on screen. Turn off guides and gap for VR exports.' },
   { g: 'timing', k: 'fps', l: 'Output frame rate', t: 'select', v: 'auto', o: [['auto', 'Auto: match this display'], 24, 30, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165, 180, 240] },
   { g: 'timing', k: 'kL', l: 'Hidden-noise cycle (frames)', t: 'select', v: 2, o: [2, 3, 4, 6, 8], d: 'Brightness noise sums to zero over this many frames. 2 cancels fastest; longer cycles stop simple pair-averaging but flicker slower.' },
@@ -584,13 +587,13 @@ const PRESETS = [
   { st: 1, n: 'Antiphase ghost', hz: '60', d: 'Experiment: tone under coarse noise that is opposite in each eye at every instant.',
     o: { stereo: 'pair', anti: true, carrier: 'off', bTone: 0.15, bHidden: 0.47, bVisible: 0, bColour: 0.09, bHue: 0.29, hStyle: 'pink', hGrain: 1, hCoarse: 128, hSlope: 0.25, hHard: 0.55 } },
   { st: 1, n: 'Four-colour fusion', hz: '60', d: 'Each eye flickers between two colours, and each eye\'s blend is tinted opposite to the other\'s. Two frames × two eyes: only all four add up to the picture.',
-    o: { stereo: 'pair', sCode: 'fusion', carrier: 'off', colourOn: true, bTone: 0.07, bHidden: 0, bVisible: 0, bColour: 0.12, bHue: 0.30, bEye: 0.46, eHue: 0.5, eMix: 0, kC: 2, cBlur: 4 } },
-  { st: 1, n: 'Binocular colour', hz: 'any', d: 'No flicker needed: each eye sees the colours pushed toward opposite hues, and fusing the eyes cancels the tint. Works at any refresh rate.',
-    o: { stereo: 'pair', sCode: 'fusion', carrier: 'life', life: 3, dot: 2, colourOn: true, bTone: 0, bHidden: 0, bVisible: 0.35, bColour: 0.15, bHue: 0, bEye: 0.50, eHue: 1, eMix: 0, cBlur: 4 } },
+    o: { stereo: 'pair', sCode: 'fusion', carrier: 'off', colourOn: true, bTone: 0.07, bHidden: 0, bVisible: 0, bColour: 0.12, bHue: 0.30, bEye: 0.46, eHue: 0.5, eMix: 0, kC: 2, cBlur: 4 , lockFrame: true} },
+  { st: 1, n: 'Binocular colour', hz: 'any', d: 'No flicker needed: each eye sees the colours pushed toward opposite hues, and fusing the eyes cancels the tint. Calm dots and a still border keep the pair easy to hold. Works at any refresh rate.',
+    o: { stereo: 'pair', sCode: 'fusion', carrier: 'life', life: 8, shades: 2, dot: 2, colourOn: true, satBoost: 1.8, bTone: 0, bHidden: 0, bVisible: 0.36, bColour: 0.16, bHue: 0, bEye: 0.46, eHue: 1, eMix: 0, eGrain: 2, eCoarse: 32, eSlope: 0.3, cBlur: 3, lockFrame: true } },
   { st: 1, n: 'Full 2×2 secret', hz: '120', d: 'Noise in time, noise between eyes, and noise that flips with both. One frame, one eye\'s video and a paused stereo pair all stay masked.',
-    o: { stereo: 'pair', sCode: 'fusion', carrier: 'off', colourOn: true, bTone: 0.10, bHidden: 0.16, bVisible: 0, bColour: 0.10, bHue: 0.20, bEye: 0.44, eHue: 0.5, eMix: 0.5, hStyle: 'pink', hCoarse: 64, hSlope: 0.25 } },
+    o: { stereo: 'pair', sCode: 'fusion', carrier: 'off', colourOn: true, bTone: 0.10, bHidden: 0.16, bVisible: 0, bColour: 0.10, bHue: 0.20, bEye: 0.44, eHue: 0.5, eMix: 0.5, hStyle: 'pink', hCoarse: 64, hSlope: 0.25 , lockFrame: true} },
   { st: 1, n: '4-frame keys × 2 eyes', hz: '120', d: 'Hidden and hue noise run 4-frame cycles with the eyes two frames apart, so at every moment the eyes together hold opposite halves of the key.',
-    o: { stereo: 'pair', sCode: 'fusion', carrier: 'off', colourOn: true, kL: 4, kC: 4, eyePhase: 2, bTone: 0.13, bHidden: 0.30, bVisible: 0, bColour: 0.10, bHue: 0.25, bEye: 0.22, eHue: 0.75, eMix: 0.5, hStyle: 'pink', hCoarse: 64, hSlope: 0.25 } },
+    o: { stereo: 'pair', sCode: 'fusion', carrier: 'off', colourOn: true, kL: 4, kC: 4, eyePhase: 2, bTone: 0.13, bHidden: 0.30, bVisible: 0, bColour: 0.10, bHue: 0.25, bEye: 0.22, eHue: 0.75, eMix: 0.5, hStyle: 'pink', hCoarse: 64, hSlope: 0.25 , lockFrame: true} },
   { st: 1, n: 'Stereo + shares', hz: '120', d: 'Hybrid across eyes and time: shapes sparkle as Naor–Shamir shares and also float in depth.',
     o: { stereo: 'pair', sCode: 'depth', carrier: 'polarity', polWin: 2, polBlocks: false, carrier2: 'life', drive2: 'same', life: 1, mix2: 'mod', dot: 2, depthLevels: 2, maxDisp: 4, driveEdge: 0.15, bTone: 0, bHidden: 0, bVisible: 1, colourOn: false } },
   { st: 1, n: 'Magic eye', hz: 'any', d: 'Animated random-dot autostereogram in one image: the dots repeat across the width and the picture floats in depth. Set Parallel or Cross-eyed for how you look.',
@@ -697,11 +700,36 @@ function guardRange(input, d) {
     input.value = v; input.dispatchEvent(new Event('input', { bubbles: true }));
   });
 }
+/* Turning a layer on gives it a share of the budget, taken from the unused part and then from the other
+   layers. Turning it off again gives the others back exactly what it took (unless you have moved the
+   dividers since), so an on/off toggle leaves the budget where it was. */
+const LOANS = [];
+const budgetSnap = () => Object.fromEntries(SEGS.map(g => [g.k, P[g.k]]));
+const sameSnap = (a, b) => SEGS.every(g => Math.abs(a[g.k] - b[g.k]) < 1e-9);
 function changed(keys) {
-  // turning a layer on gives it a share; turning off frees it
-  const layerKeys = { carrier: ['bVisible'], coverOn: ['bCover'], colourOn: ['bColour', 'bHue'], sCode: ['bEye'] };
-  for (const k of keys) if (layerKeys[k]) for (const s of layerKeys[k]) if (segOn(s) && P[s] <= 0.001 && (k !== 'sCode' || P.sCode === 'fusion')) grantShare(s);
+  const layerKeys = { carrier: ['bVisible'], coverOn: ['bCover'], colourOn: ['bColour', 'bHue'], sCode: ['bEye'], stereo: ['bEye'] };
+  const touched = keys.filter(k => layerKeys[k]);
+  if (keys.includes('preset')) LOANS.length = 0;
+  else if (touched.length) {
+    const before = budgetSnap(), onBefore = Object.fromEntries(SEGS.map(g => [g.k, LAYER_ON[g.k]]));
+    // layers that just went off: repay their loan if nothing else moved since
+    for (let i = LOANS.length - 1; i >= 0; i--) {
+      const L = LOANS[i];
+      if (L.segs.some(sk => segOn(sk))) continue;
+      if (sameSnap(before, L.after)) for (const g of SEGS) P[g.k] = L.before[g.k];
+      LOANS.splice(i, 1);
+    }
+    const mid = budgetSnap();
+    for (const k of touched) {
+      const segs = layerKeys[k].filter(sk => segOn(sk) && !onBefore[sk] && (sk !== 'bEye' || P.sCode === 'fusion'));
+      if (segs.length && segs.every(sk => P[sk] <= 0.001)) segs.forEach(grantShare); // a layer that already has a share keeps it as it is
+    }
+    normalizeBudget();
+    const newly = SEGS.filter(g => segOn(g.k) && !onBefore[g.k]).map(g => g.k);
+    if (newly.length && !sameSnap(mid, budgetSnap())) LOANS.push({ segs: newly, before: mid, after: budgetSnap() });
+  }
   normalizeBudget();
+  for (const g of SEGS) LAYER_ON[g.k] = segOn(g.k);
   syncInputs(); renderBudget(); markPreset();
   for (const h of onChangeHooks) h(keys);
 }
@@ -849,7 +877,11 @@ function buildPresets() {
    template defined goes back to its default unless you changed it; everything else (shared by both)
    keeps the value you have. */
 let activePreset = 0;
-const KEEP_ACROSS = new Set(['view']);
+/* Template switching as a state machine: state = defaults ⊕ template ⊕ your preferences (viewing method,
+   output width, frame rate, seed). Whatever you changed before is dropped, so nothing from an earlier
+   template or edit can linger. With "Keep my tweaks" on, edited tuning values ride along instead. */
+const KEEP_ACROSS = new Set(['view', 'width', 'fps', 'seed']);
+const TWEAKS = { keep: false };
 /* Layer switches, the budget and the filters belong to the template. Carrying them over made a layer you
    had switched on (colour, eye noise, a filter, a second form) follow you into every later template, and
    only Reset all removed it. Tuning values (grain, speeds, gains...) still carry over. */
@@ -861,16 +893,16 @@ function applyPreset(i) {
   for (const k of Object.keys(BASE)) {
     if (KEEP_ACROSS.has(k)) continue; // your viewing method and output choices are yours, not the template's
     if (k in next) P[k] = next[k];
-    else if (TEMPLATE_OWNED.has(k)) P[k] = BASE[k]; // which layers are on is what a template is: never carried over
-    else if (k in prevO && sameVal(prevFull[k], P[k])) P[k] = BASE[k];
+    else if (!TWEAKS.keep || TEMPLATE_OWNED.has(k)) P[k] = BASE[k]; // default: a template is exactly the template
+    else if (k in prevO && sameVal(prevFull[k], P[k])) P[k] = BASE[k]; // "keep my tweaks": your edits to tuning values ride along
   }
   activePreset = i;
   changed(['preset']);
 }
-const IGNORE_FOR_MATCH = new Set(['width', 'fps', 'seed', 'view']);
+const IGNORE_FOR_MATCH = KEEP_ACROSS;
 function presetMatches(i) { const full = { ...BASE, ...PRESETS[i].o }; return Object.keys(full).every(k => IGNORE_FOR_MATCH.has(k) || sameVal(full[k], P[k])); }
 /* Reset buttons: a section (or the budget, or everything) goes back to the active template's values. */
-const templateVals = () => ({ ...BASE, ...(PRESETS[activePreset] || { o: {} }).o, view: P.view });
+const templateVals = () => ({ ...BASE, ...(PRESETS[activePreset] || { o: {} }).o, view: P.view, width: P.width, fps: P.fps, seed: P.seed });
 const sectionKeys = id => id === 'budget' ? SEGS.map(g => g.k) : id === 'all' ? Object.keys(BASE) : DEFS.filter(d => d.g === id).map(d => d.k);
 function resetSection(id) {
   const T = templateVals(), keys = sectionKeys(id);
@@ -880,7 +912,7 @@ function resetSection(id) {
 function markResets() {
   const T = templateVals();
   $$('[data-reset]').forEach(b => { b.disabled = sectionKeys(b.dataset.reset).every(k => sameVal(T[k], P[k])); });
-  const all = $('#resetAll'); if (all) all.disabled = presetMatches(activePreset) && sameVal(T.width, P.width) && sameVal(T.fps, P.fps) && sameVal(T.seed, P.seed);
+  const all = $('#resetAll'); if (all) all.disabled = presetMatches(activePreset);
 }
 function markPreset() {
   markResets();
@@ -1326,7 +1358,7 @@ void main(){ o = vec4(toLin3(texelFetch(uCode, ivec2(gl_FragCoord.xy), 0).rgb), 
 // 8. display: one panel, or two eye panels (parallel L|R or cross R|L) with a gap and fusion guides
 FS.display = GLSL_COMMON + GLSL_STAGGER + `
 uniform sampler2D uCode, uSim, uLin, uPrep0, uPrep2, uA; uniform vec2 uGrid; uniform float uDot, uAtkLod, uAtkGain, uGap, uBand;
-uniform int uMode, uEyes, uCross, uGuides, uSCode, uMaxDisp, uDepthLevels, uMagic; uniform float uSep0, uSepMu;
+uniform int uMode, uEyes, uCross, uGuides, uSCode, uMaxDisp, uDepthLevels, uMagic, uLock; uniform float uSep0, uSepMu;
 out vec4 o;
 /* Viewing check: a random-dot square that floats toward you when your viewing method matches the
    Parallel / Cross-eyed setting, and sinks behind the page when it doesn't. */
@@ -1376,6 +1408,8 @@ void main(){
   int eye = uEyes == 2 ? (uCross == 1 ? 1 - panel : panel) : 0;
   ivec2 p = ivec2(floor(vec2(lx, fc.y)/uDot)); ivec2 P = ivec2(p.x + eye*G.x, p.y);
   vec3 c;
+  int B = max(3, G.y/36); // fusion lock frame: identical, still dots around both panels
+  if (uLock == 1 && uEyes == 2 && uMode != 9 && (p.x < B || p.y < B || p.x >= G.x - B || p.y >= G.y - B)){ o = vec4(vec3(checkDot(p, 3)), 1.0); return; }
   if (uMode == 0) c = texelFetch(uCode, P, 0).rgb;
   else if (uMode == 1){ vec3 s = texelFetch(uSim, P, 0).rgb; c = toSRGB3(vec3(s.x) + E1*s.y + E2*s.z); }
   else if (uMode == 2){
@@ -1605,7 +1639,7 @@ class Engine {
     this.P.display.use({ uCode: this.code, uSim: this.sim[this.simCur][2], uLin: this.lin, uPrep0: this.prep0, uPrep2: this.prep2[this.p2], uA: this.aView || this.aTex,
       uGrid: [this.gw, this.gh], uDot: dd, uAtkLod: U.atkLod, uAtkGain: 3.0, uMode: mode, uStagger: U.frame.uStagger, uStaggerSize: U.frame.uStaggerSize, uSeed: U.seed,
       uEyes: this.eyes, uCross: L.cross, uGap: this.eyes === 2 ? Math.round(L.gap * dd / this.dot) : 0, uBand: this.eyes === 2 || U.magic ? ch - this.gh * dd : 0, uGuides: L.guides,
-      uMagic: U.magic ? 1 : 0, uSep0: U.frame.uSep0, uSepMu: U.frame.uSepMu,
+      uMagic: U.magic ? 1 : 0, uSep0: U.frame.uSep0, uSepMu: U.frame.uSepMu, uLock: U.lock ? 1 : 0,
       uSCode: U.frame.uSCode, uMaxDisp: U.frame.uMaxDisp, uDepthLevels: U.frame.uDepthLevels });
     this.draw();
     return resized;
@@ -1721,7 +1755,7 @@ function deriveU(p, fps) {
     uPost: p.post | 0, uThr: p.thresh ? 1 : 0, uThrLvl: p.threshLvl, uThrAdapt: p.threshAdapt ? 1 : 0, uDither: DITHER_ID[p.dither] || 0 };
   filt.on = !!(filt.uQT || filt.uRegMode || filt.uHueMode || filt.uPost > 1 || filt.uThr);
   return {
-    filt, magic, regEdge: p.regEdge, regClose: p.regClose | 0, driveSrc: { mix: 0, motion: 1, both: 2 }[p.driveSrc] || 0,
+    filt, magic, lock: pair && !!p.lockFrame, regEdge: p.regEdge, regClose: p.regClose | 0, driveSrc: { mix: 0, motion: 1, both: 2 }[p.driveSrc] || 0,
     seed: p.seed >>> 0,
     sat: col ? p.satBoost : 1, clarity: p.clarity, detail: p.detail, lodC: p.cBlur > 0 ? Math.log2(Math.max(1, p.cBlur)) : 0,
     edgeGain: p.edgeGain, driveEdge: ['off', 'snow'].includes(p.carrier) && p.stereo === 'off' && !two ? 0 : p.driveEdge,
@@ -3090,7 +3124,7 @@ async function doExport() {
    ===================================================================== */
 const HOW = `
 <h4>Templates, forms and layers</h4>
-<p>A template is just a starting set of values for every setting. Nothing about it is a separate mode: the <i>Form layers</i> group (the visible-noise carrier) is one setting among many, and the budget bar, hidden noise, colour, covers, filters and stereo all stack on top of whichever form is chosen. Switching templates sets which layers are on (forms, colour, covers, filters, stereo layout) and the budget from the new template; your tuning of everything else carries over, and your viewing method (parallel or cross-eyed) is never touched by a template.</p>
+<p>A template is just a starting set of values for every setting. Nothing about it is a separate mode: the <i>Form layers</i> group (the visible-noise carrier) is one setting among many, and the budget bar, hidden noise, colour, covers, filters and stereo all stack on top of whichever form is chosen. Picking a template sets every setting to that template, so it always looks the same however you got there. Only your own preferences stay: viewing method (parallel or cross-eyed), output width, frame rate and seed. Tick <i>Keep my tweaks</i> to carry edited tuning values along instead.</p>
 <p>Forms can now be combined. <b>Layer 2</b> runs a second carrier at the same time with its own drive (edges, inverse, brightness or motion). The <b>wrap-around sum</b> adds the two layers modulo 1 (for black-and-white layers that is XOR, as in visual cryptography), so each frame stays exactly uniform random and still secrecy is unchanged, while both layers' dynamics show in playback. <b>Blend</b> mixes them at a weight instead. The hybrid templates (Flow + synchrony, Shares + flow edges, Stereo + shares) are starting points.</p>
 <p>Longer key cycles and two eyes multiply the samples your vision fuses: a 4-frame hidden-noise cycle with the right eye offset by 2 frames means the two eyes hold opposite halves of the key at every moment (template <i>4-frame keys × 2 eyes</i>).</p>
 <h4>Three ways a frame can carry a picture</h4>
@@ -3175,7 +3209,7 @@ function syncViewBtn() {
 /* settings survive a reload (the active template too); stored under this app's own key */
 const SET_KEY = 'phantom-static-settings';
 let saveT = 0;
-function saveSettings() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(SET_KEY, JSON.stringify({ v: 2, preset: activePreset, p: P })); } catch (e) { } }, 400); }
+function saveSettings() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(SET_KEY, JSON.stringify({ v: 2, preset: activePreset, p: P, keep: TWEAKS.keep })); } catch (e) { } }, 400); }
 function loadSettings() {
   let st = null; try { st = JSON.parse(localStorage.getItem(SET_KEY) || 'null'); } catch (e) { }
   if (!st || st.v !== 2 || !st.p) return;
@@ -3187,6 +3221,7 @@ function loadSettings() {
     P[k] = v;
   }
   if (Number.isInteger(st.preset) && PRESETS[st.preset]) activePreset = st.preset;
+  TWEAKS.keep = !!st.keep;
 }
 /* side panels: rails on wide screens (state remembered), side drawers on narrow ones */
 const UI_KEY = 'phantom-static-ui', narrow = () => matchMedia('(max-width:980px)').matches;
@@ -3304,6 +3339,7 @@ const TIPS = {
   eMix: 'Steady eye noise keeps one eye\'s video masked; swapping noise also flips every frame and masks stills. Mixing both is the full 2×2 code.',
   eGrain: 'Smallest grain of the eye noise.', eCoarse: 'Largest scale of the eye noise.', eSlope: 'Weights coarse versus fine eye noise.',
   gap: 'Space between the two panels. A small gap is easier for parallel viewing; VR needs none.',
+  lockFrame: 'A still border of identical black-and-white dots around both panels. It gives your eyes something fixed to lock onto, so parallel or cross-eyed fusion holds while the noise inside changes. Costs a thin strip of picture at each edge.',
   guides: 'Two dots to fuse into one before you look at the picture (for a pair, one over each panel; for a magic eye, one strip width apart).',
   fps: 'Frames per second of the output. Match your display (or an exact divisor) or the cancelling layers stop cancelling. Higher rates hide more but make bigger files.',
   kL: 'Frames in each hidden-noise cycle. 2 cancels fastest; longer cycles (3–8) resist simple pair averaging and give each frame a fresh key phase, but flicker slower. With two eyes, pair it with the right eye\'s offset.',
@@ -3331,7 +3367,8 @@ const UITIPS = {
   expBtn: 'Render every frame offline at full quality and save it.', atkRun: 'Render a short burst and test what still-frame and frame-pair analysis recover.',
   atkN: 'Frames in the attack burst. More frames test longer cycles but take longer.',
   inspFps: 'Frame rate of the file you are inspecting.', inspN: 'How many consecutive frames to average (fuse).', inspMode: 'Fused average, one frame, a magnified difference, or live flicker.',
-  resetAll: 'Put every setting back to this template\'s values (your viewing method stays).', foldAll: 'Close every settings group.',
+  resetAll: 'Put every setting back to this template\'s values (your viewing method, width, frame rate and seed stay).',
+  keepTweaks: 'Off (default): a template always looks the same however you got there. On: tuning values you changed (grain, speeds, gains, ranges) come along to the next template; layers, budget and filters still follow the template.', foldAll: 'Close every settings group.',
 };
 const TIP = { el: null, t: 0, cur: null };
 function tipShow(target) {
@@ -3372,6 +3409,7 @@ function setPlaying(on) { S.playing = on; $('#playBtn').textContent = on ? '⏸'
 function init() {
   loadSettings();
   buildPresets(); buildPanels();
+  for (const g of SEGS) LAYER_ON[g.k] = segOn(g.k);
   $('#g_timing').insertAdjacentHTML('beforeend', `<div id="timingBox"></div><canvas id="keyMap" class="mapc" width="192" height="108" title="Key-renewal schedule"></canvas>`);
   const cg = $('#g_cover');
   cg.insertAdjacentHTML('beforeend', `<div class="row" id="r_coverImgs"><div class="tool" style="grid-column:1/-1">
@@ -3408,6 +3446,8 @@ function init() {
   $('#stepBtn').addEventListener('click', () => { S.dirty = true; });
   $('#pace').onchange = () => { PACE.acc = 0; PACE.last = 0; };
   $('#pvSize').onchange = () => { S.dirty = true; S.needReset = true; statusKey = ''; };
+  $('#keepTweaks').checked = TWEAKS.keep;
+  $('#keepTweaks').onchange = e => { TWEAKS.keep = e.target.checked; saveSettings(); };
   $('#viewBtn').onclick = () => { P.view = P.view === 'cross' ? 'parallel' : 'cross'; changed(['view']); };
   $('#liveMet').onchange = () => { S.lastMet = 0; liveMetrics(true); };
   GPU.name = eng.renderer || ''; GPU.soft = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(GPU.name);
@@ -3442,7 +3482,7 @@ init();
 // App shell: About panel, update buttons and offline support. Kept apart
 // from the app script above so the two can change independently.
 (() => {
-const APP_BUILD = '2.1 (2026.12.06)';
+const APP_BUILD = '2.2 (2026.12.06)';
 const REPO = 'sonusario/phantom_static';
 const $ = id => document.getElementById(id);
 const el = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k === 'onclick') e.onclick = v; else e.setAttribute(k, v); } e.append(...kids); return e; };
