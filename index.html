@@ -164,8 +164,13 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
   main{overflow:visible;padding:10px 10px 40px}
   .tagline,#hzChip{display:none}
   header{padding:0 10px;gap:8px}
-  .side{position:fixed;left:0;right:0;bottom:0;height:min(60vh,620px);z-index:40;border:1px solid var(--line2)!important;border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgb(0 0 0 / .55);transform:translateY(105%);transition:transform .2s ease;visibility:hidden}
+  /* drawers: templates slide in from the left, settings from the right, below the picture so it stays in view */
+  .side{position:fixed;left:0;right:0;top:var(--dtop,40vh);bottom:0;z-index:40;border:1px solid var(--line2)!important;box-shadow:0 0 30px rgb(0 0 0 / .6);transition:transform .22s ease,visibility .22s;visibility:hidden;overscroll-behavior:contain;touch-action:pan-y}
+  .side.left{transform:translateX(-105%);border-left:0!important;border-radius:0 14px 0 0}
+  .side.right{transform:translateX(105%);border-right:0!important;border-radius:14px 0 0 0}
   .side.open{transform:none;visibility:visible}
+  .side.swiping{transition:none}
+  html.drawer,html.drawer body{overscroll-behavior-y:none} /* no pull-to-refresh while a drawer is open */
   .app .side .side-h,.app .side .side-b{display:flex}
   .app .side .side-b{display:block}
   .app .side .rail{display:none}
@@ -2612,7 +2617,7 @@ function syncViewTabs() {
   $$('#viewTabs button').forEach(b => { b.hidden = mono && STEREO_VIEWS.has(+b.dataset.v); });
   if (mono && STEREO_VIEWS.has(S.viewMode)) $('#viewTabs button[data-v="0"]').click();
 }
-/* side panels: rails on wide screens (state remembered), bottom sheets on narrow ones */
+/* side panels: rails on wide screens (state remembered), side drawers on narrow ones */
 const UI_KEY = 'phantom-static-ui', narrow = () => matchMedia('(max-width:980px)').matches;
 function initSides() {
   let st = {}; try { st = JSON.parse(localStorage.getItem(UI_KEY) || '{}'); } catch (e) { }
@@ -2621,10 +2626,30 @@ function initSides() {
   const save = () => { try { localStorage.setItem(UI_KEY, JSON.stringify({ lc: app.classList.contains('lc'), rc: app.classList.contains('rc') })); } catch (e) { } };
   const sheet = (side, open) => {
     for (const k of ['L', 'R']) { const on = k === side ? open : false; $('#side' + k).classList.toggle('open', on); $('#tgl' + k).classList.toggle('on', on); }
-    document.body.classList.toggle('sheet', open);
-    if (open) $('main').scrollIntoView({ block: 'start' });
-    S.dirty = true; requestAnimationFrame(() => { if (eng) sizeView(); });
+    document.body.classList.toggle('sheet', open); document.documentElement.classList.toggle('drawer', open);
+    if (open) { scrollTo(0, 0); placeDrawers(); }
+    S.dirty = true; requestAnimationFrame(() => { if (eng) sizeView(); placeDrawers(); });
   };
+  // drawers start just under the picture, so the output stays visible while you change settings
+  const placeDrawers = () => { const r = $('#stage').getBoundingClientRect(); document.body.style.setProperty('--dtop', Math.max(56, Math.round(r.bottom + 8)) + 'px'); };
+  addEventListener('resize', () => { if (document.body.classList.contains('sheet')) requestAnimationFrame(placeDrawers); });
+  // swipe a drawer back toward its own edge to close it (left drawer: swipe left; right drawer: swipe right)
+  for (const k of ['L', 'R']) {
+    const el = $('#side' + k), dir = k === 'L' ? -1 : 1; let t0 = null;
+    el.addEventListener('touchstart', e => { if (e.touches.length === 1) t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, h: null }; }, { passive: true });
+    el.addEventListener('touchmove', e => {
+      if (!t0 || e.target.closest('.rng.drag')) return;
+      const dx = e.touches[0].clientX - t0.x, dy = e.touches[0].clientY - t0.y;
+      if (t0.h === null && Math.hypot(dx, dy) > 10) t0.h = Math.abs(dx) > Math.abs(dy) * 1.5 && !e.target.closest('.rng');
+      if (t0.h) { el.classList.add('swiping'); el.style.transform = `translateX(${dir * Math.max(0, dx * dir)}px)`; }
+    }, { passive: true });
+    el.addEventListener('touchend', e => {
+      if (!t0) return;
+      const dx = (e.changedTouches[0] || {}).clientX - t0.x, close = t0.h && dx * dir > 70;
+      el.classList.remove('swiping'); el.style.transform = ''; t0 = null;
+      if (close) sheet(k, false);
+    });
+  }
   const toggle = (side, fromHeader) => {
     if (narrow()) { sheet(side, !$('#side' + side).classList.contains('open')); return; }
     const c = side === 'L' ? 'lc' : 'rc'; app.classList.toggle(c); save(); S.dirty = true; requestAnimationFrame(() => { if (eng) sizeView(); });
@@ -2704,7 +2729,7 @@ init();
 // App shell: About panel, update buttons and offline support. Kept apart
 // from the app script above so the two can change independently.
 (() => {
-const APP_BUILD = '1.2 (2026.12.05)';
+const APP_BUILD = '1.3 (2026.12.06)';
 const REPO = 'sonusario/phantom_static';
 const $ = id => document.getElementById(id);
 const el = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k === 'onclick') e.onclick = v; else e.setAttribute(k, v); } e.append(...kids); return e; };
