@@ -413,9 +413,9 @@ const DEFS = [
     ['cycle', 'Shimmer: flicker rate follows brightness'], ['twinkle', 'Twinkle: refresh rate follows brightness'],
     ['sync', 'Synchrony: figure dots change together'], ['polarity', 'Shares (Naor–Shamir): frames hold or invert'],
     ['life', 'Lifetime: every dot lives N frames (stereo test pattern)'], ['conway', 'Life game: Conway\'s rules run where the picture is'],
-    ['glass', 'Moiré: frame pairs twist apart (Glass pattern)']],
+    ['glass', 'Moiré: frame pairs twist apart (Glass pattern)'], ['ns22', 'Naor–Shamir 2×2: two eyes × two frames (stereo pair)']],
     d: 'Each frame of visible noise is uniform random whatever the source; only its change over time depends on the picture.' },
-  { g: 'form', k: 'carrier2', l: 'Layer 2 carrier (hybrid)', t: 'select', v: 'off', o: [['off', 'Off (one layer)'], ['snow', 'Snow'], ['slide', 'Flow'], ['cycle', 'Shimmer'], ['twinkle', 'Twinkle'], ['sync', 'Synchrony'], ['polarity', 'Shares (Naor–Shamir)'], ['life', 'Lifetime'], ['conway', 'Life game'], ['glass', 'Moiré']],
+  { g: 'form', k: 'carrier2', l: 'Layer 2 carrier (hybrid)', t: 'select', v: 'off', o: [['off', 'Off (one layer)'], ['snow', 'Snow'], ['slide', 'Flow'], ['cycle', 'Shimmer'], ['twinkle', 'Twinkle'], ['sync', 'Synchrony'], ['polarity', 'Shares (Naor–Shamir)'], ['life', 'Lifetime'], ['conway', 'Life game'], ['glass', 'Moiré'], ['ns22', 'Naor–Shamir 2×2']],
     show: () => P.carrier !== 'off', d: 'A second visible-noise layer that runs at the same time as the first, steered by its own drive. Stacked forms add their motion cues instead of replacing each other.' },
   { g: 'form', k: 'mix2', l: 'How the layers combine', t: 'select', v: 'mod', o: [['mod', 'Wrap-around sum: every frame stays exactly uniform'], ['blend', 'Blend: softer, each layer at its weight']], show: () => layer2On() },
   { g: 'form', k: 'w2', l: 'Layer 2 weight (blend)', t: 'range', min: 0.1, max: 0.9, step: 0.05, v: 0.5, show: () => layer2On() && P.mix2 === 'blend' },
@@ -594,6 +594,8 @@ const PRESETS = [
     o: { stereo: 'pair', sCode: 'fusion', carrier: 'off', colourOn: true, bTone: 0.10, bHidden: 0.16, bVisible: 0, bColour: 0.10, bHue: 0.20, bEye: 0.44, eHue: 0.5, eMix: 0.5, hStyle: 'pink', hCoarse: 64, hSlope: 0.25 , lockFrame: true} },
   { st: 1, n: '4-frame keys × 2 eyes', hz: '120', d: 'Hidden and hue noise run 4-frame cycles with the eyes two frames apart, so at every moment the eyes together hold opposite halves of the key.',
     o: { stereo: 'pair', sCode: 'fusion', carrier: 'off', colourOn: true, kL: 4, kC: 4, eyePhase: 2, bTone: 0.13, bHidden: 0.30, bVisible: 0, bColour: 0.10, bHue: 0.25, bEye: 0.22, eHue: 0.75, eMix: 0.5, hStyle: 'pink', hCoarse: 64, hSlope: 0.25 , lockFrame: true} },
+  { st: 1, n: 'Naor–Shamir 2×2', hz: '120', d: 'Visual cryptography applied twice: split between the eyes, then each eye\'s share split across two frames. One frame, one eye\'s video or a paused pair is pure random; only both eyes over both frames carry the figure. Experimental.',
+    o: { stereo: 'pair', sCode: 'fusion', carrier: 'ns22', dot: 2, driveEdge: 0.15, bTone: 0, bHidden: 0, bVisible: 0.85, bEye: 0.15, colourOn: false, lockFrame: true } },
   { st: 1, n: 'Stereo + shares', hz: '120', d: 'Hybrid across eyes and time: shapes sparkle as Naor–Shamir shares and also float in depth.',
     o: { stereo: 'pair', sCode: 'depth', carrier: 'polarity', polWin: 2, polBlocks: false, carrier2: 'life', drive2: 'same', life: 1, mix2: 'mod', dot: 2, depthLevels: 2, maxDisp: 4, driveEdge: 0.15, bTone: 0, bHidden: 0, bVisible: 1, colourOn: false } },
   { st: 1, n: 'Magic eye', hz: 'any', d: 'Animated random-dot autostereogram in one image: the dots repeat across the width and the picture floats in depth. Set Parallel or Cross-eyed for how you look.',
@@ -1142,6 +1144,21 @@ float driveAt(ivec2 p, int slot){
 int classAt(ivec2 p, int slot){ return min(uClasses - 1, int(driveAt(p, slot)*float(uClasses))); }
 float hardf(float x){ return clamp(tanh(uHardS*x)/uHardNorm, -1.0, 1.0); }
 float stored(ivec2 p, int slot){ vec4 s = texelFetch(uState, p, 0); return slot == 0 ? s.x : s.z; }
+/* Naor–Shamir applied twice. Per pair of frames: the secret bit S (figure) is split between the eyes,
+   A for the left and B = A xor not-S for the right; then each eye's share is split across the two frames,
+   A0 then A0 xor A, B0 then B0 xor B. A0, A and B0 are fresh random bits every pair, so any three of the
+   four views are independent uniform bits: one frame, one eye's two frames, a still pair, or any other
+   three tell nothing. Only all four together (A0^A1^B0^B1 = not-S) carry the figure: where the eyes'
+   frame-to-frame changes agree, the fused pair is figure; where they disagree, ground. */
+float ns22(ivec2 p, int t, int eye, uint sb){
+  int cyc = t/2, f = t & 1;
+  int A0 = rnd(p, uint(cyc), 60u + sb) < 0.5 ? 1 : 0, A = rnd(p, uint(cyc), 61u + sb) < 0.5 ? 1 : 0;
+  int S = rnd(p, uint(cyc), 62u + sb) < P0(p).w ? 1 : 0;
+  if (uEyes < 2) return float(f == 0 ? A0 : A0 ^ (1 - S)); // one image: plain 2-of-2 shares in time
+  if (eye == 0) return float(f == 0 ? A0 : A0 ^ A);
+  int B = A ^ (1 - S), B0 = rnd(p, uint(cyc), 63u + sb) < 0.5 ? 1 : 0;
+  return float(f == 0 ? B0 : B0 ^ B);
+}
 /* visible noise of one layer of the left eye at dot p, frame t: uniform in every frame; only its dynamics follow the picture.
    Deterministic, so the right eye (and the magic-eye repeat) can recompute it anywhere. Returns (stored value, phase). */
 vec2 carrierV(ivec2 p, int t, int kind, int slot){
@@ -1200,6 +1217,7 @@ vec2 carrierV(ivec2 p, int t, int kind, int slot){
       if (rnd(p, uint(t), 40u + sb) < uMutate) alive = !alive;
       v = alive ? 1.0 : 0.0;
     } else v = v > 0.5 ? 1.0 : 0.0;
+  } else if (kind == 10){ v = ns22(p, t, 0, sb);
   } else if (kind == 9){
     // Glass-pattern moiré: frame 0 of each pair is a fresh random field, frame 1 the same field turned
     // (or zoomed) about the centre, one way in the figure and the other way in the ground.
@@ -1215,12 +1233,12 @@ vec2 carrierV(ivec2 p, int t, int kind, int slot){
   }
   return vec2(v, ph);
 }
-bool binaryKind(int k){ return k == 6 || k == 8; }
+bool binaryKind(int k){ return k == 6 || k == 8 || k == 10; }
 bool allBinary(){ return binaryKind(uCarrier) && (uCarrier2 == 0 || binaryKind(uCarrier2)); }
 /* a layer's contribution in [0, 1): binary layers count as 0 or ½, so a wrap-around sum of two binary layers is their XOR */
 float layerOut(int kind, int slot, ivec2 p, float v){
   if (kind == 8) return 0.5*float((v > 0.5 ? 1 : 0) ^ (rnd(p, 42u + uint(slot)*1000u, 0u) < 0.5 ? 1 : 0));
-  if (kind == 6) return 0.5*v;
+  if (kind == 6 || kind == 10) return 0.5*v;
   return min(v, 0.99999);
 }
 float combine(ivec2 p, float v1, float v2){
@@ -1266,7 +1284,11 @@ void main(){
     /* right eye: R(x) = L(x + disparity). Dots the left eye cannot see (occluded behind a nearer
        surface) and dots shifted past the edge get fresh random values, so the right image is also
        exactly uniform random with no duplicated dots. */
-    if (uSCode == 0){
+    if (uCarrier == 10){ // the 2×2 shares: the right eye has its own share at the same dot
+      float b2 = uCarrier2 > 0 ? (uDelay == 0 ? carrierV(p, t, uCarrier2, 1).x : texelFetch(uState, p, 0).z) : 0.0;
+      wv = combine(p, ns22(p, t, 1, 0u), b2);
+    }
+    else if (uSCode == 0){
       int dd = dispAt(p); s = p + ivec2(dd, 0);
       if (s.x >= G.x) fresh = true;
       else for (int k = 1; k <= 32; k++){
@@ -1276,7 +1298,8 @@ void main(){
         if (dq > dd && xq + dq == s.x){ fresh = true; break; }
       }
     }
-    if (fresh){ float r = rnd(p, uint(t), 30u); wv = allBinary() ? (r < 0.5 ? 0.0 : 0.5) : r; }
+    if (uCarrier == 10){ }
+    else if (fresh){ float r = rnd(p, uint(t), 30u); wv = allBinary() ? (r < 0.5 ? 0.0 : 0.5) : r; }
     else if (uDelay == 0){ vec2 a = carrierV(s, t, uCarrier, 0), b = uCarrier2 > 0 ? carrierV(s, t, uCarrier2, 1) : vec2(0.0); wv = combine(s, a.x, b.x); }
     else { vec4 o = uDelay == 1 ? texelFetch(uState, s, 0) : texelFetch(uState2, s, 0); wv = combine(s, o.x, o.z); }
   }
@@ -1738,7 +1761,7 @@ function flipRows(a, w, h) {
 }
 
 /* uniforms derived from the parameters */
-const CARRIER_ID = { off: 0, snow: 1, slide: 2, cycle: 3, twinkle: 4, sync: 5, polarity: 6, life: 7, conway: 8, glass: 9 };
+const CARRIER_ID = { off: 0, snow: 1, slide: 2, cycle: 3, twinkle: 4, sync: 5, polarity: 6, life: 7, conway: 8, glass: 9, ns22: 10 };
 const HUE_ID = { source: 0, steps: 1, comp: 2, split: 3, triad: 4, analog: 5, grad: 6 };
 const DITHER_ID = { off: 0, bayer2: 1, bayer4: 2, bayer8: 3, ign: 4 };
 const STAGGER_ID = { random: 0, blocks: 1, rows: 2, cols: 3, diag: 4, rings: 5, quad: 6, checker: 7 };
@@ -3057,7 +3080,7 @@ function exportRange() {
   const li = parseFloat($('#tlen').value), len = Math.min(isFinite(li) && li > 0 ? li : Infinity, dur - t0);
   return [t0, len];
 }
-function cycleLcm() { const has = c => P.carrier === c || (layer2On() && P.carrier2 === c); return [P.kL, P.colourOn ? P.kC : 1, P.coverOn ? (P.coverUseB && P.coverCycle === 4 ? 4 : 2) : 1, has('polarity') ? P.polWin : 1, has('glass') ? 2 : 1, isPair() && P.bEye > 0 && P.eMix > 0 ? 2 : 1].reduce((a, b) => a * b / gcd(a, b), 1); }
+function cycleLcm() { const has = c => P.carrier === c || (layer2On() && P.carrier2 === c); return [P.kL, P.colourOn ? P.kC : 1, P.coverOn ? (P.coverUseB && P.coverCycle === 4 ? 4 : 2) : 1, has('polarity') ? P.polWin : 1, has('glass') || has('ns22') ? 2 : 1, isPair() && P.bEye > 0 && P.eMix > 0 ? 2 : 1].reduce((a, b) => a * b / gcd(a, b), 1); }
 function exportFrames() { const [, len] = exportRange(), F = effFps(), L = cycleLcm(); return Math.max(L, Math.round(len * F / L) * L); }
 function updateEstimate() {
   if (!$('#estimate')) return;
@@ -3162,6 +3185,7 @@ const HOW = `
 <li><b>Life game.</b> Conway's Game of Life runs where the drive is bright and stands still where it is dark; a few random births keep it going. The output is the cells XOR a fixed random key, so every frame is uniform and only the evolving areas show.</li>
 <li><b>Moiré (Glass patterns).</b> Each pair of frames is one random field and a copy turned (or zoomed) slightly about the centre, in opposite directions for figure and ground. Fused, each pair shows swirling moiré whose direction outlines the picture.</li>
 <li><b>Reverse phi.</b> In Flow, moving areas can flip contrast at every step. The eye then sees them drift the opposite way, so figure and ground appear to move against each other.</li>
+<li><b>Naor–Shamir 2×2.</b> Visual cryptography applied twice. For each pair of frames the figure bit is split into a left-eye share A and a right-eye share B (A xor B = figure), and each share is split again across the two frames (A0, A0 xor A; B0, B0 xor B). Any three of the four views are independent random bits, so a single frame, one eye's video, a paused stereo pair or any other three views carry nothing; the figure exists only in all four together. Where the two eyes' frame-to-frame changes agree you see figure, where they disagree, ground. Whether your eyes can combine all four is the experiment: use 120 Hz and the lock frame. The ordinary <i>Shares</i> carrier in a stereo pair gives both eyes the same shares, so one eye alone already sees it.</li>
 <li><b>Motion only.</b> <i>Drive from → Motion</i> uses fast frame differencing: only what moves steers the noise.</li>
 </ul>
 <h4>Source filters</h4>
@@ -3268,7 +3292,7 @@ function initSides() {
 }
 /* ---------------- tooltips: what each control does and what it costs ---------------- */
 const TIPS = {
-  carrier: 'The main visible-noise layer. Every frame of it is uniform random; only how it changes over time follows the picture. Trade-off: carriers that change a lot (Snow, Twinkle) read fast but look busy; calm ones (Synchrony, Shares) need a fast screen to fuse cleanly.',
+  carrier: 'The main visible-noise layer. Every frame of it is uniform random; only how it changes over time follows the picture. Trade-off: carriers that change a lot (Snow, Twinkle) read fast but look busy; calm ones (Synchrony, Shares) need a fast screen to fuse cleanly. Naor–Shamir 2×2 needs a stereo pair: it splits the picture between the eyes and again across two frames, so only both eyes over both frames carry it.',
   carrier2: 'Runs a second carrier at the same time, steered by its own drive, so two motion cues stack (for example flow inside shapes and synchrony on their edges). Trade-off: each layer gets half the attention; too many cues can read as plain noise.',
   mix2: 'Wrap-around sum adds the two layers modulo 1 (XOR for black-and-white layers): every frame stays exactly uniform random, so still secrecy is unchanged. Blend averages them at a weight: softer, lower contrast for each layer, still picture-independent per frame.',
   w2: 'Blend only: how much of layer 2 shows against layer 1. Trade-off: a stronger layer 2 weakens layer 1\'s cue.',
@@ -3482,7 +3506,7 @@ init();
 // App shell: About panel, update buttons and offline support. Kept apart
 // from the app script above so the two can change independently.
 (() => {
-const APP_BUILD = '2.2 (2026.12.06)';
+const APP_BUILD = '2.3 (2026.12.06)';
 const REPO = 'sonusario/phantom_static';
 const $ = id => document.getElementById(id);
 const el = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k === 'onclick') e.onclick = v; else e.setAttribute(k, v); } e.append(...kids); return e; };
