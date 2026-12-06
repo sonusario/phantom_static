@@ -229,7 +229,7 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
   <div class="side-b">
   <section class="sec">
     <div class="sec-h"><h3>Templates</h3><span style="flex:1"></span><span id="presetNow"></span><button class="rst" id="resetAll" title="Put every section back to this template's values">↺ Reset all</button></div>
-    <div class="note" style="margin:-4px 0 8px">Switching keeps every setting the new template doesn't define. Badge = still-frame secrecy.</div>
+    <div class="note" style="margin:-4px 0 8px">A template sets which layers are on and the budget; your tuning of other settings carries over. Badge = still-frame secrecy.</div>
     <div class="presets" id="presets"></div>
   </section>
   <section class="sec">
@@ -850,12 +850,18 @@ function buildPresets() {
    keeps the value you have. */
 let activePreset = 0;
 const KEEP_ACROSS = new Set(['view']);
+/* Layer switches, the budget and the filters belong to the template. Carrying them over made a layer you
+   had switched on (colour, eye noise, a filter, a second form) follow you into every later template, and
+   only Reset all removed it. Tuning values (grain, speeds, gains...) still carry over. */
+const TEMPLATE_OWNED = new Set(['carrier', 'carrier2', 'colourOn', 'coverOn', 'coverUseB', 'stereo', 'sCode', 'delay', 'anti', 'eyePhase', 'driveSrc', 'revPhi',
+  'post', 'thresh', 'qt', 'regMode', 'hueMode', 'bTone', 'bHidden', 'bVisible', 'bCover', 'bColour', 'bHue', 'bEye']);
 const sameVal = (a, b) => typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) < 0.006 : a === b;
 function applyPreset(i) {
   const prevO = (PRESETS[activePreset] || { o: {} }).o, prevFull = { ...BASE, ...prevO }, next = PRESETS[i].o;
   for (const k of Object.keys(BASE)) {
     if (KEEP_ACROSS.has(k)) continue; // your viewing method and output choices are yours, not the template's
     if (k in next) P[k] = next[k];
+    else if (TEMPLATE_OWNED.has(k)) P[k] = BASE[k]; // which layers are on is what a template is: never carried over
     else if (k in prevO && sameVal(prevFull[k], P[k])) P[k] = BASE[k];
   }
   activePreset = i;
@@ -1741,7 +1747,7 @@ function deriveU(p, fps) {
       uTlo: aT > 0 ? toSRGB(MID - aT) : 0, uThi: aT > 0 ? toSRGB(MID + aT) : 0, uToneGamma: p.toneGamma,
       uKlo: aK > 0 ? toSRGB(MID - aK) : 0, uKhi: aK > 0 ? toSRGB(MID + aK) : 0,
       uHardS: hardS, uHardNorm: Math.tanh(1.5 * hardS),
-      uSigE: pair ? p.bEye * HALF : 0, uSigEC: pair ? p.bEye * HALF / CHROMA_EXC : 0, uEHue: p.eHue, uEMix: p.eMix,
+      uSigE: pair ? p.bEye * HALF : 0, uSigEC: pair && col ? p.bEye * HALF / CHROMA_EXC : 0, // Carry colour off = no hue anywhere, eye noise included uEHue: p.eHue, uEMix: p.eMix,
     },
   };
 }
@@ -3084,7 +3090,7 @@ async function doExport() {
    ===================================================================== */
 const HOW = `
 <h4>Templates, forms and layers</h4>
-<p>A template is just a starting set of values for every setting. Nothing about it is a separate mode: the <i>Form layers</i> group (the visible-noise carrier) is one setting among many, and the budget bar, hidden noise, colour, covers, filters and stereo all stack on top of whichever form is chosen. Switching templates keeps every setting the new template doesn't define, and your viewing method (parallel or cross-eyed) is never touched by a template.</p>
+<p>A template is just a starting set of values for every setting. Nothing about it is a separate mode: the <i>Form layers</i> group (the visible-noise carrier) is one setting among many, and the budget bar, hidden noise, colour, covers, filters and stereo all stack on top of whichever form is chosen. Switching templates sets which layers are on (forms, colour, covers, filters, stereo layout) and the budget from the new template; your tuning of everything else carries over, and your viewing method (parallel or cross-eyed) is never touched by a template.</p>
 <p>Forms can now be combined. <b>Layer 2</b> runs a second carrier at the same time with its own drive (edges, inverse, brightness or motion). The <b>wrap-around sum</b> adds the two layers modulo 1 (for black-and-white layers that is XOR, as in visual cryptography), so each frame stays exactly uniform random and still secrecy is unchanged, while both layers' dynamics show in playback. <b>Blend</b> mixes them at a weight instead. The hybrid templates (Flow + synchrony, Shares + flow edges, Stereo + shares) are starting points.</p>
 <p>Longer key cycles and two eyes multiply the samples your vision fuses: a 4-frame hidden-noise cycle with the right eye offset by 2 frames means the two eyes hold opposite halves of the key at every moment (template <i>4-frame keys × 2 eyes</i>).</p>
 <h4>Three ways a frame can carry a picture</h4>
@@ -3436,7 +3442,7 @@ init();
 // App shell: About panel, update buttons and offline support. Kept apart
 // from the app script above so the two can change independently.
 (() => {
-const APP_BUILD = '2.0 (2026.12.06)';
+const APP_BUILD = '2.1 (2026.12.06)';
 const REPO = 'sonusario/phantom_static';
 const $ = id => document.getElementById(id);
 const el = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k === 'onclick') e.onclick = v; else e.setAttribute(k, v); } e.append(...kids); return e; };
