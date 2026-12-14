@@ -20,25 +20,25 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:13.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,select,input{font:inherit;color:inherit}
-header{height:50px;padding:0 18px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;background:linear-gradient(180deg,#11151c,#0b0d11)}
-.logo{font:700 15px/1 var(--mono);letter-spacing:.18em}
-.logo b{color:var(--acc)}
+header{height:50px;padding:0 18px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;background:var(--panel)}
+.logo{font-weight:650;font-size:16px;white-space:nowrap}
 .tagline{color:var(--mute);font-size:12.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line2);border-radius:20px;font-size:12px;color:var(--mute);background:var(--panel)}
-.chip b{color:var(--text);font-family:var(--mono);font-weight:600}
-.app{--wl:310px;--wr:350px;display:grid;grid-template-columns:var(--wl) minmax(0,1fr) var(--wr);height:calc(100vh - 50px)}
-.app.lc{--wl:36px}.app.rc{--wr:36px}
+.chip{font-size:12.5px;color:var(--dim);white-space:nowrap}
+.chip b{color:var(--mute);font-weight:500;font-variant-numeric:tabular-nums}
+.hspace{flex:1}
+.app{--wl:0px;--wr:360px;display:grid;grid-template-columns:var(--wl) minmax(0,1fr) var(--wr);height:calc(100vh - 50px)}
+.app.lc{--wl:0px}.app.rc{--wr:36px}
 main{overflow-y:auto;padding:14px 16px 40px;display:flex;flex-direction:column;gap:14px;min-width:0;grid-column:2;grid-row:1}
 /* side panels: collapse to a thin rail on wide screens, slide up as bottom sheets on narrow ones */
 .side{background:var(--panel);display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;grid-row:1}
 .side.left{border-right:1px solid var(--line);grid-column:1}
 .side.right{border-left:1px solid var(--line);grid-column:3}
 .side-h{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 15px;border-bottom:1px solid var(--line);flex:none;min-height:42px}
-.side-t{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--mute);font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-t{font-size:14px;color:var(--text);font-weight:650;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .side-x{background:none;border:1px solid var(--line2);border-radius:7px;color:var(--mute);cursor:pointer;padding:3px 9px;font-size:12px}
 .side-x:hover{color:var(--text);border-color:var(--acc)}
 .side-b{overflow-y:auto;flex:1;min-height:0;overscroll-behavior:contain}
-.rail{display:none;flex:1;border:0;background:none;color:var(--mute);cursor:pointer;writing-mode:vertical-rl;align-items:center;gap:10px;padding:14px 0;font:700 11px/1 system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+.rail{display:none;flex:1;border:0;background:none;color:var(--mute);cursor:pointer;writing-mode:vertical-rl;align-items:center;gap:10px;padding:14px 0;font:600 12.5px/1 system-ui,sans-serif}
 .rail:hover{color:var(--text);background:var(--panel2)}
 .app.lc .left .side-h,.app.lc .left .side-b,.app.rc .right .side-h,.app.rc .right .side-b{display:none}
 .app.lc .left .rail,.app.rc .right .rail{display:flex}
@@ -50,26 +50,30 @@ main{overflow-y:auto;padding:14px 16px 40px;display:flex;flex-direction:column;g
 .rng input{pointer-events:none;width:100%;display:block;margin:0}
 .rng.drag input{accent-color:#b8e1ff}
 #srcInfo.bad{color:var(--bad)}
-.pcard.edited{border-style:dashed}
+.pcard.edited .pn span:first-child::after{content:" (changed)";color:var(--dim);font-weight:400}
 #presetNow{color:var(--text)}
 
 /* presets */
 .sec{padding:13px 15px;border-bottom:1px solid var(--line)}
 .sec-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}
-.sec-h h3{margin:0;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.sec-h h3{margin:0;font-size:13.5px;color:var(--text);font-weight:650}
 .sec-h span{color:var(--dim);font-size:11.5px}
-.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.pcard{border:1px solid var(--line2);background:var(--panel2);border-radius:8px;padding:7px 9px;cursor:pointer;text-align:left;transition:border-color .12s,background .12s}
-.pcard:hover{border-color:var(--acc2)}
-.pcard.on{border-color:var(--acc);background:#14273a}
-.pcard .pn{font-weight:600;font-size:12.5px;display:flex;justify-content:space-between;gap:6px}
-.pcard .pn i{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--dim);font-weight:500}
-.pcard .pd{color:var(--mute);font-size:11px;line-height:1.3;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pcard.on .pd{-webkit-line-clamp:unset}
+/* templates: a plain list; the chosen one gets an accent bar and shows its full description */
+.presets{display:flex;flex-direction:column;margin:0 -15px}
+.pgroup{margin:12px 15px 2px;font-size:12.5px;font-weight:600;color:var(--mute)}
+.pgroup span{color:var(--dim);font-weight:400}
+.pcard{display:block;width:100%;border:0;border-left:3px solid transparent;border-top:1px solid var(--line);background:none;padding:7px 15px 7px 12px;cursor:pointer;text-align:left}
+.pcard:hover{background:var(--panel2)}
+.pcard.on{border-left-color:var(--acc);background:var(--panel2)}
+.pcard .pn{font-weight:600;font-size:13px;display:flex;align-items:baseline;gap:8px}
+.pcard .pn span:first-child{flex:1}
+.pcard .pn i{font-style:normal;font-size:11.5px;color:var(--dim);font-weight:400;white-space:nowrap}
+.pcard .pd{color:var(--mute);font-size:12px;line-height:1.35;margin-top:2px;display:none}
+.pcard.on .pd{display:block}
 
 /* budget */
 .bar{position:relative;height:30px;border-radius:7px;overflow:hidden;display:flex;background:var(--c-slack);border:1px solid var(--line2);touch-action:none;user-select:none}
-.seg{height:100%;display:flex;align-items:center;justify-content:center;font:600 10.5px var(--mono);color:#0b0d11;overflow:hidden;white-space:nowrap;transition:filter .1s}
+.seg{height:100%;display:flex;align-items:center;justify-content:center;font:600 11px system-ui,sans-serif;color:#0b0d11;overflow:hidden;white-space:nowrap;transition:filter .1s}
 .handle{position:absolute;top:0;bottom:0;width:12px;margin-left:-6px;cursor:ew-resize;z-index:2;display:flex;justify-content:center}
 .handle::after{content:"";width:2px;height:100%;background:#0b0d11cc}
 .handle:hover::after,.handle.drag::after{background:#fff}
@@ -83,14 +87,14 @@ main{overflow-y:auto;padding:14px 16px 40px;display:flex;flex-direction:column;g
 .readout{margin-top:10px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12px;align-items:center}
 .readout .k{color:var(--dim)}
 .readout .v{font-family:var(--mono);font-size:11.5px}
-.badge{display:inline-block;padding:1px 7px;border-radius:10px;font:600 10.5px var(--mono);border:1px solid currentColor;margin-right:6px}
+.badge{display:inline;font-weight:600;margin-right:6px}
 .good{color:var(--good)!important}.mid{color:var(--mid)!important}.bad{color:var(--bad)!important}.perf{color:#8ff0ff!important}
 
 /* accordion */
 details.grp{border-bottom:1px solid var(--line)}
 details.grp>summary{list-style:none;cursor:pointer;padding:11px 15px;display:flex;align-items:center;gap:9px;user-select:none}
 details.grp>summary::-webkit-details-marker{display:none}
-details.grp>summary .t{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--acc);font-weight:700}
+details.grp>summary .t{font-size:13.5px;color:var(--text);font-weight:650}
 details.grp>summary .s{color:var(--dim);font-size:11.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 details.grp>summary .chev{color:var(--dim);font-size:10px;transition:transform .15s}
 .rst{background:none;border:1px solid var(--line2);border-radius:6px;color:var(--mute);cursor:pointer;font-size:11.5px;padding:1px 7px;line-height:1.5;white-space:nowrap}
@@ -139,10 +143,11 @@ button.b:disabled{opacity:.4;cursor:default}
 .tipb:hover,.tipb:focus-visible{color:var(--text);border-color:var(--acc)}
 .row{position:relative}
 .tipbox{position:fixed;z-index:100;max-width:min(340px,calc(100vw - 16px));background:#0e1218;border:1px solid var(--acc2);border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.42;color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,.5);display:none;pointer-events:none;white-space:pre-line}
-.drop{border:1.5px dashed var(--line2);border-radius:8px;padding:9px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--mute)}
-.drop.over{border-color:var(--acc);background:#0f2232;color:var(--acc)}
+.drop{border:1.5px dashed transparent;border-radius:8px;padding:2px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--mute)}
+.drop.over{border-color:var(--acc);background:#0f2232;color:var(--acc);padding:7px 10px}
 .status{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mute);margin-top:10px}
-.status .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border:1px solid var(--line2);border-radius:14px}
+.status .pill{display:inline-flex;align-items:center;gap:6px}
+#status .dot{display:none}
 .status .pill b{font-family:var(--mono);font-weight:600;color:var(--text)}
 .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
 .tabs{display:flex;gap:2px}
@@ -154,20 +159,20 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
 .log:empty{display:none}
 .log a{color:var(--acc)}
 .attacks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:12px}
-.atk{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px}
+.atk{padding:0}
 .atk canvas{width:100%;display:block;border-radius:5px;image-rendering:pixelated;background:#000}
 .atk .an{font-weight:600;font-size:12.5px;margin-top:7px;display:flex;justify-content:space-between;gap:8px}
 .atk .ad{color:var(--dim);font-size:11.5px;line-height:1.35;margin-top:2px}
 .atk .sc{font:600 11.5px var(--mono)}
 .prose p,.prose li{color:#c5ccd6;max-width:86ch}
-.prose h4{margin:16px 0 4px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--acc)}
+.prose h4{margin:16px 0 4px;font-size:14px;color:var(--text)}
 .prose ul{padding-left:18px;margin:6px 0}
 .prose b{color:var(--text)}
 .prose code{font-family:var(--mono);font-size:12px;color:#d9e6f5}
 @media (max-width:980px){
   .app,.app.lc,.app.rc{display:block;height:auto}
   main{overflow:visible;padding:10px 10px 40px}
-  .tagline,#hzChip{display:none}
+  #hzChip{display:none}
   header{padding:0 10px;gap:8px}
   /* drawers: templates slide in from the left, settings from the right, below the picture so it stays in view */
   .side{position:fixed;left:0;right:0;top:var(--dtop,40vh);bottom:0;z-index:40;border:1px solid var(--line2)!important;box-shadow:0 0 30px rgb(0 0 0 / .6);transition:transform .22s ease,visibility .22s;visibility:hidden;overscroll-behavior:contain;touch-action:pan-y}
@@ -181,7 +186,7 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
   .app .side .rail{display:none}
   body{overflow-x:hidden}
   header{overflow:hidden}
-  .logo{font-size:12px;letter-spacing:.08em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .logo{font-size:15px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hbtn,.about-btn{padding:4px 9px}
   /* the picture comes first and always fits the screen; source and view controls follow it */
   #outCard{display:flex;flex-direction:column}
@@ -197,7 +202,7 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
 @media (max-width:980px){.side-x .d{display:none}}
 /* settings history (railroad) */
 #commitBtn.dirty{border-color:var(--mid);color:var(--mid)}
-#commitBtn.dirty::before{content:'● ';font-size:9px;vertical-align:1px}
+
 #histBtn.on{border-color:var(--acc);color:var(--acc)}
 .side-h .b.sm:disabled{opacity:.45;cursor:default}
 .hist-top{padding:12px 15px 10px;border-bottom:1px solid var(--line)}
@@ -229,7 +234,7 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
 #aboutDlg{background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:12px;padding:18px 20px;width:min(520px,calc(100vw - 32px));max-height:min(80vh,640px)}
 #aboutDlg::backdrop{background:rgb(0 0 0 / .55)}
 #aboutDlg h2{margin:0 0 8px;font-size:16px}
-#aboutDlg h3{margin:14px 0 6px;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--acc)}
+#aboutDlg h3{margin:14px 0 6px;font-size:14px;color:var(--text)}
 #aboutDlg p{margin:6px 0;color:var(--mute)}
 #aboutDlg a{color:var(--acc)}
 .upd-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
@@ -243,36 +248,30 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
 </head>
 <body>
 <header>
-  <button class="hbtn" id="tglL" data-side="L" title="Show or hide templates and the gamut budget">☰ Templates</button>
-  <div class="logo">PHANTOM<b>·</b>STATIC</div>
-  <div class="tagline">Every frame is noise. The picture lives in how frames relate, which your eye adds up and a paused frame can't show.</div>
-  <span class="chip" id="hzChip" title="Measured refresh rate of this display">display <b id="hzVal">…</b></span>
-  <button class="hbtn" id="tglR" data-side="R" title="Show or hide settings">⚙ Settings</button>
+  <div class="logo">Phantom Static</div>
+  <span class="hspace"></span>
+  <span class="chip" id="hzChip" title="Measured refresh rate of this display">Screen <b id="hzVal">…</b></span>
+  <button class="hbtn" id="tglR" data-side="R" title="Show or hide templates and settings">Settings</button>
   <button class="about-btn" id="aboutBtn" title="About Phantom Static">About</button>
 </header>
 <div class="app" id="app">
-<aside class="side left" id="sideL" aria-label="Templates and gamut budget">
-  <div class="side-h"><span class="side-t">Templates &amp; budget</span><button class="side-x" data-side="L" title="Hide this panel"><span class="d">«</span><span class="m">Close</span></button></div>
-  <button class="rail" data-side="L" title="Show templates and the gamut budget">☰ Templates · budget</button>
-  <div class="side-b">
+<aside class="side right" id="sideR" aria-label="Templates and settings">
+  <div class="side-h"><span class="side-t">Settings</span><button class="b sm" id="commitBtn" title="Save the current settings as a version you can return to">Save version</button><button class="b sm" id="histBtn" title="Show saved versions of your settings" aria-pressed="false">Versions</button><button class="b sm" id="foldAll" title="Close every group">Fold all</button><button class="side-x" data-side="R" title="Hide this panel"><span class="d">»</span><span class="m">Close</span></button></div>
+  <button class="rail" data-side="R" title="Show templates and settings">Settings</button>
+  <div class="side-b"><div id="histView" hidden></div><div id="tplSecs">
   <section class="sec">
-    <div class="sec-h"><h3>Templates</h3><span style="flex:1"></span><span id="presetNow"></span><button class="rst" id="resetAll" title="Put every section back to this template's values">↺ Reset all</button></div>
-    <div class="note" style="margin:-4px 0 8px">Picking a template sets every setting to that template, except how you look (parallel / cross-eyed), output width, frame rate and seed. Badge = still-frame secrecy.</div>
+    <div class="sec-h"><h3>Template</h3><span style="flex:1"></span><span id="presetNow" hidden></span><button class="rst" id="resetAll" title="Put every section back to this template's values">↺ Reset all</button></div>
+    <div class="note" style="margin:-4px 0 8px">Picking a template sets every setting except how you view (parallel or cross-eyed), output width, frame rate and seed. The word on the right says how well one paused frame keeps the picture hidden.</div>
     <label class="note" id="keepL" style="display:flex;gap:7px;align-items:center;margin:0 0 8px"><input type="checkbox" id="keepTweaks"> Keep my tweaks when switching (layers and budget still follow the template)</label>
     <div class="presets" id="presets"></div>
   </section>
   <section class="sec">
-    <div class="sec-h"><h3>Gamut budget</h3><span style="flex:1;text-align:right">drag the dividers</span><button class="rst" data-reset="budget" title="Reset the budget to the template's values">↺</button></div>
+    <div class="sec-h"><h3>Colour budget</h3><span style="flex:1;text-align:right">drag the dividers</span><button class="rst" data-reset="budget" title="Reset the budget to the template's values">↺</button></div>
     <div class="bar" id="bar"></div>
     <div class="legend" id="legend"></div>
     <div class="readout" id="readout"></div>
   </section>
-  </div>
-</aside>
-<aside class="side right" id="sideR" aria-label="Settings">
-  <div class="side-h"><span class="side-t">Settings</span><button class="b sm" id="commitBtn" title="Save the current settings as a new entry in the history">Commit</button><button class="b sm" id="histBtn" title="Show the history of committed settings" aria-pressed="false">History</button><button class="b sm" id="foldAll" title="Close every group">Fold all</button><button class="side-x" data-side="R" title="Hide this panel"><span class="d">»</span><span class="m">Close</span></button></div>
-  <button class="rail" data-side="R" title="Show settings">⚙ Settings</button>
-  <div class="side-b"><div id="histView" hidden></div><div id="panels"></div>
+  </div><div id="panels"></div>
     <div class="note" id="panelsNote" style="padding:4px 15px 18px">Sliders move only when you drag their knob; arrow keys nudge a focused slider and a double-click resets it to the template's value.</div></div>
 </aside>
 <main>
@@ -292,10 +291,10 @@ progress{width:100%;height:8px;accent-color:var(--acc)}
         <span class="spacer"></span>
         <button class="b" id="playBtn" title="Play / pause (space)">⏸</button>
         <button class="b" id="stepBtn" title="Advance one frame">▸|</button>
-        <button class="b" id="viewBtn" hidden>👀 Parallel</button>
-        <label id="paceL">Pace <select id="pace"><option value="rt">real time</option><option value="every">1 frame / refresh</option></select></label>
-        <label id="pvL">Preview <select id="pvSize"><option value="exact">pixel-exact</option><option value="px">1:1 (pan)</option><option value="fast">fast fit</option></select></label>
-        <label id="metL"><input type="checkbox" id="liveMet" checked> leak meter</label>
+        <button class="b" id="viewBtn" hidden>Parallel</button>
+        <label id="paceL">Speed <select id="pace"><option value="rt">real time</option><option value="every">one frame per refresh</option></select></label>
+        <label id="pvL">Preview <select id="pvSize"><option value="exact">exact pixels</option><option value="px">actual size (pan)</option><option value="fast">fit, faster</option></select></label>
+        <label id="metL"><input type="checkbox" id="liveMet" checked> Leak check</label>
       </div>
       <div class="stage" id="stage"><canvas id="view"></canvas></div>
       <div class="status out-extra" id="status"></div>
@@ -895,11 +894,11 @@ function stereoStillTxt() {
 function buildPresets() {
   const host = $('#presets');
   PRESETS.forEach((pr, i) => {
-    if (pr.st && !PRESETS[i - 1].st) host.insertAdjacentHTML('beforeend', '<div style="grid-column:1/-1;margin:8px 0 2px;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--acc);font-weight:700">Stereo · two eyes <span style="color:var(--dim);letter-spacing:0;text-transform:none;font-weight:400">badge = one eye</span></div>');
+    if (pr.st && !PRESETS[i - 1].st) host.insertAdjacentHTML('beforeend', '<div class="pgroup">Stereo, two eyes <span>(rated for one eye)</span></div>');
     const full = { ...BASE, ...pr.o };
     const e = estimates(full), s = SECRECY[e.worst];
     const b = document.createElement('button'); b.className = 'pcard'; b.dataset.i = i; b.title = pr.d;
-    b.innerHTML = `<div class="pn"><span>${pr.n}</span><i>${pr.hz === 'any' ? 'any Hz' : pr.hz + ' Hz'}</i></div><div class="pd">${pr.d}</div><div style="margin-top:5px"><span class="badge ${s[1]}">${s[2]}</span></div>`;
+    b.innerHTML = `<div class="pn"><span>${pr.n}</span><i>${pr.hz === 'any' ? 'any screen' : pr.hz + ' Hz'}</i><i class="${s[1]}">${s[2]}</i></div><div class="pd">${pr.d}</div>`;
     b.addEventListener('click', () => applyPreset(i));
     host.appendChild(b);
   });
@@ -2414,17 +2413,18 @@ function renderStatus() {
   // the device-pixel box the browser reports (ignored where it reports CSS pixels instead, as some emulators do)
   const trusted = meas && Math.abs(meas[0] - cw) < 4 && Math.abs(meas[1] - ch) < 4;
   const exact = PV.exact && (!trusted || (meas[0] === cw && meas[1] === ch));
-  const scaleTxt = exact ? (PV.dd === eng.dot ? '1:1 output pixels' : PV.dd > eng.dot ? `1:1 zoomed ×${PV.dd / eng.dot}` : `each dot = ${PV.dd} device px (output: ${eng.dot})`)
-    : PV.k < 1 ? `scaled to ${Math.round(PV.k * 100)}%: not pixel-exact` : 'off by a device pixel: not exact (browser zoom?)';
+  const scaleTxt = exact ? (PV.dd === eng.dot ? 'exact pixels' : PV.dd > eng.dot ? `exact pixels, zoomed ×${PV.dd / eng.dot}` : `exact, each dot ${PV.dd} screen pixels (export: ${eng.dot})`)
+    : PV.k < 1 ? `shown at ${Math.round(PV.k * 100)}%, not exact pixels` : 'one screen pixel off, not exact (browser zoom?)';
   const pxTip = exact ? 'Every dot of the output lands on whole device pixels, so what you see is what exports (browser zoom aside).'
     : 'The output is bigger than the stage, so the browser resamples it and fine noise can alias. Pick Preview → 1:1 to pan at full size, or lower the output width.';
   const fast = $('#pvSize').value === 'fast';
   const key = [eng.eyes, eng.gw, eng.gh, eng.dot, fps, mc, mt, S.viewMode, scaleTxt, exact, fast, GPU.name].join('|');
   if (key === statusKey) return; statusKey = key;
-  $('#status').innerHTML = `<span class="pill">frame <b id="frameNo">${eng.t}</b></span><span class="pill">${eng.eyes === 2 ? '2 × ' : ''}${eng.gw * eng.dot}×${eng.gh * eng.dot} · <b>${fps}</b> fps</span>` +
-    `<span class="pill"><span class="dot ${mc}"></span>${mt}</span>` +
-    `<span class="pill" title="${esc(pxTip)}"><span class="dot ${exact ? 'good' : 'mid'}"></span>${scaleTxt}${fast ? ' · smaller grid than the export' : ''}</span>` +
-    (GPU.name ? `<span class="pill" title="${esc('WebGL2 renderer: ' + GPU.name + (GPU.soft ? '. This is a software renderer, so the GPU is not being used. Check hardware acceleration in the browser settings.' : '. Every frame is computed in GPU shaders.'))}"><span class="dot ${GPU.soft ? 'bad' : 'good'}"></span>${GPU.soft ? 'software rendering' : 'GPU'}</span>` : '') +
+  // plain status text; colour only where something is wrong (dropped frames, not exact pixels, no graphics card)
+  $('#status').innerHTML = `<span class="pill">Frame <b id="frameNo">${eng.t}</b></span><span class="pill">${eng.eyes === 2 ? '2 × ' : ''}${eng.gw * eng.dot}×${eng.gh * eng.dot} at <b>${fps}</b> fps</span>` +
+    `<span class="pill${mc === 'good' ? '' : ' ' + mc}">${mt}</span>` +
+    `<span class="pill${exact ? '' : ' mid'}" title="${esc(pxTip)}">${scaleTxt}${fast ? ' · smaller grid than the export' : ''}</span>` +
+    (GPU.name && GPU.soft ? `<span class="pill mid" title="${esc('This browser is drawing without the graphics card (' + GPU.name + '). Turning on hardware acceleration in the browser settings makes it smoother.')}">slower: graphics card not in use</span>` : '') +
     `<span style="color:var(--dim)">${VIEWS.find(v => v[1] === S.viewMode)[2]}</span>`;
 }
 
@@ -2501,9 +2501,9 @@ onmessage = e => { const d = e.data; postMessage({ r: stillLeak(half(d.code, d.e
 }
 function showMetrics(r, ctx) {
   const ex = v => Math.max(0, v - r.floor);
-  $('#live').innerHTML = `<span class="pill"><span class="dot ${leakCls(ex(r.luma))}"></span>${ctx.eyes === 2 ? 'one eye · ' : ''}still leak · luma <b class="${leakCls(ex(r.luma))}">${r.luma.toFixed(3)}</b> <span style="color:var(--dim)">@${r.lumaScale * ctx.dot}px · chance ≈ ${r.floor.toFixed(2)}</span></span>` +
+  $('#live').innerHTML = `<span class="pill"><span class="dot ${leakCls(ex(r.luma))}"></span>${ctx.eyes === 2 ? 'One eye, paused' : 'Paused'} frame shows brightness <b class="${leakCls(ex(r.luma))}">${r.luma.toFixed(3)}</b> <span style="color:var(--dim)">@${r.lumaScale * ctx.dot}px · chance ≈ ${r.floor.toFixed(2)}</span></span>` +
     (r.colourOn ? `<span class="pill"><span class="dot ${leakClsC(ex(r.colour))}"></span>colour <b class="${leakClsC(ex(r.colour))}">${r.colour.toFixed(3)}</b> <span style="color:var(--dim)">@${r.colourScale * ctx.dot}px</span></span>` : '') +
-    `<span style="color:var(--dim)">|correlation| between this frame and the source at its worst blur scale; colour reflects how far it sits above chance. Hue-only leaks are harder to recognise than brightness.</span>`;
+    `<span style="color:var(--dim)">How closely one paused frame matches the hidden picture (0 = not at all). Green is near chance, red means the picture shows. Colour-only leaks are harder to spot than brightness.</span>`;
 }
 function liveMetrics(force) {
   if (!$('#liveMet').checked) { if ($('#live').textContent) $('#live').textContent = ''; return; }
@@ -3261,7 +3261,7 @@ function syncViewTabs() {
 function syncViewBtn() {
   const b = $('#viewBtn'); if (!b) return;
   b.hidden = P.stereo === 'off';
-  b.textContent = P.view === 'cross' ? '👀 Cross-eyed' : '👀 Parallel';
+  b.textContent = P.view === 'cross' ? 'Cross-eyed' : 'Parallel';
 }
 /* settings survive a reload (the active template too); stored under this app's own key */
 const SET_KEY = 'phantom-static-settings';
@@ -3397,7 +3397,7 @@ function histRender() {
   const rows = nodes.map(n => {
     if (n.work) {
       const ch = diffList(head && head.s, cur);
-      return `<div class="hrow work" style="padding-left:${gx}px" data-tip="${esc(ch.length ? 'Not committed yet:\n' + ch.join('\n') : 'Your current settings. Commit to start the history.')}"><div class="hx"><div class="hm">Uncommitted changes</div><div class="hs">${esc(head ? diffShort(ch) : 'Commit to start the history')}</div></div></div>`
+      return `<div class="hrow work" style="padding-left:${gx}px" data-tip="${esc(ch.length ? 'Not saved yet:\n' + ch.join('\n') : 'Your current settings. Save a version to start the list.')}"><div class="hx"><div class="hm">Unsaved changes</div><div class="hs">${esc(head ? diffShort(ch) : 'Save a version to start the list')}</div></div></div>`
 ;
     }
     const parent = histById(n.p), ch = diffList(parent && parent.s, n.s), isHead = n.id === HIST.head, leaf = !HIST.c.some(c => c.p === n.id);
@@ -3406,20 +3406,20 @@ function histRender() {
     const msg = HIST.edit === n.id ? `<input class="hed" data-edit="${n.id}" maxlength="120" value="${esc(n.m || '')}" placeholder="Message for this entry">` : `<div class="hm">${esc(title)}${isHead ? '<span class="tag">current</span>' : ''}</div>`;
     const sub = `<div class="hs"><time>${fmtWhen(n.t)}</time>${esc(parent ? (n.m ? diffShort(ch) : ch.length + ' change' + (ch.length === 1 ? '' : 's')) : 'root')}</div>`;
     const btns = `<button class="hb" data-ren="${n.id}" data-tip="Name this entry (or rename it).">✎</button>`
-      + (leaf ? `<button class="hb${HIST.del === n.id ? ' arm' : ''}" data-del="${n.id}" data-tip="Delete this entry. Only entries with nothing committed on top of them can be deleted. Click twice.">${HIST.del === n.id ? 'Delete?' : '✕'}</button>` : '');
+      + (leaf ? `<button class="hb${HIST.del === n.id ? ' arm' : ''}" data-del="${n.id}" data-tip="Delete this version. Only versions with nothing saved on top of them can be deleted. Click twice.">${HIST.del === n.id ? 'Delete?' : '✕'}</button>` : '');
     const row = `<div class="hrow${isHead ? ' head' : ''}" data-go="${n.id}" style="padding-left:${gx}px" data-tip="${esc(tip)}"><div class="hx">${msg}${sub}</div>${btns}</div>`;
-    const conf = HIST.arm === n.id ? `<div class="hconf"><span>Your uncommitted changes will be lost.</span><button class="b sm" data-yes="${n.id}">Restore anyway</button><button class="b sm" data-no="1">Cancel</button></div>` : '';
+    const conf = HIST.arm === n.id ? `<div class="hconf"><span>Your unsaved changes will be lost.</span><button class="b sm" data-yes="${n.id}">Restore anyway</button><button class="b sm" data-no="1">Cancel</button></div>` : '';
     return row + conf;
   }).join('');
   const empty = !HIST.c.length;
-  host.innerHTML = `<div class="hist-top"><div class="tool"><input id="histMsg" maxlength="120" placeholder="Message (optional)"><button class="b sm pri" id="histCommit">Commit</button></div>
-    <div class="note">${empty ? 'Nothing committed yet. Changing settings never adds an entry; Commit saves the current settings as one.' : 'Newest on top, first commit at the bottom. Click an entry to restore it; committing after restoring an older one starts a branch.'}</div>
+  host.innerHTML = `<div class="hist-top"><div class="tool"><input id="histMsg" maxlength="120" placeholder="Name (optional)"><button class="b sm pri" id="histCommit">Save version</button></div>
+    <div class="note">${empty ? 'No versions saved yet. Changing settings never saves one by itself; Save version keeps the current settings.' : 'Newest on top, first version at the bottom. Click one to go back to it; saving after going back to an older one starts a side line.'}</div>
     ${HIST.err ? `<div class="note" style="color:var(--bad)">${esc(HIST.err)}</div>` : ''}</div>
     <div class="hist-graph"><svg width="${gx}" height="${nodes.length * RH}">${svg}</svg>${rows}</div>
-    <div class="hist-foot"><div class="note">Covers you loaded (images A and B) and the source picture are not part of an entry.</div>
+    <div class="hist-foot"><div class="note">Covers you loaded (images A and B) and the source picture are not saved in a version.</div>
     ${empty ? '' : `<div class="tool" style="margin-top:8px"><button class="b sm" id="histClear" data-tip="Delete every entry. Your current settings stay as they are. Click twice.">${HIST.del === '*all' ? 'Really delete all?' : 'Clear history'}</button></div>`}</div>`;
   const cb = $('#histCommit'); cb.disabled = !dirty; cb.dataset.tip = UITIPS.commitBtn;
-  $('#histMsg').dataset.tip = 'Optional name for the next entry. Without one, the entry is named by what changed. Enter commits.';
+  $('#histMsg').dataset.tip = 'Optional name for the next version. Without one, it is named by what changed. Enter saves.';
   if (HIST.edit) { const e = host.querySelector('input.hed'); if (e) { e.focus(); e.select(); } }
 }
 /* keep the Commit button's "uncommitted" mark and the open history view current */
@@ -3436,8 +3436,8 @@ function initHistory() {
   const host = $('#histView');
   const setOpen = on => {
     HIST.open = on; HIST.arm = HIST.del = HIST.edit = null;
-    host.hidden = !on; $('#panels').hidden = on; $('#panelsNote').hidden = on; $('#foldAll').hidden = on;
-    $('#histBtn').classList.toggle('on', on); $('#histBtn').setAttribute('aria-pressed', on); $('#histBtn').textContent = on ? '‹ Settings' : 'History';
+    host.hidden = !on; $('#panels').hidden = on; $('#tplSecs').hidden = on; $('#panelsNote').hidden = on; $('#foldAll').hidden = on;
+    $('#histBtn').classList.toggle('on', on); $('#histBtn').setAttribute('aria-pressed', on); $('#histBtn').textContent = on ? '‹ Settings' : 'Versions';
     $('#histBtn').dataset.tip = on ? 'Back to the settings.' : UITIPS.histBtn;
     if (on) histRender(); host.closest('.side-b').scrollTop = 0;
   };
@@ -3483,7 +3483,7 @@ function initSides() {
   app.classList.toggle('lc', !!st.lc); app.classList.toggle('rc', !!st.rc);
   const save = () => { try { localStorage.setItem(UI_KEY, JSON.stringify({ lc: app.classList.contains('lc'), rc: app.classList.contains('rc') })); } catch (e) { } };
   const sheet = (side, open) => {
-    for (const k of ['L', 'R']) { const on = k === side ? open : false; $('#side' + k).classList.toggle('open', on); $('#tgl' + k).classList.toggle('on', on); }
+    for (const k of ['L', 'R']) { const on = k === side ? open : false, sd = $('#side' + k), tg = $('#tgl' + k); if (sd) sd.classList.toggle('open', on); if (tg) tg.classList.toggle('on', on); }
     document.body.classList.toggle('sheet', open); document.documentElement.classList.toggle('drawer', open);
     if (open) { scrollTo(0, 0); placeDrawers(); }
     S.dirty = true; requestAnimationFrame(() => { if (eng) sizeView(); placeDrawers(); });
@@ -3494,6 +3494,7 @@ function initSides() {
   // swipe a drawer back toward its own edge to close it (left drawer: swipe left; right drawer: swipe right)
   for (const k of ['L', 'R']) {
     const el = $('#side' + k), dir = k === 'L' ? -1 : 1; let t0 = null;
+    if (!el) continue;
     el.addEventListener('touchstart', e => { if (e.touches.length === 1) t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, h: null }; }, { passive: true });
     el.addEventListener('touchmove', e => {
       if (!t0 || e.target.closest('.rng.drag')) return;
@@ -3622,8 +3623,8 @@ const UITIPS = {
   inspFps: 'Frame rate of the file you are inspecting.', inspN: 'How many consecutive frames to average (fuse).', inspMode: 'Fused average, one frame, a magnified difference, or live flicker.',
   resetAll: 'Put every setting back to this template\'s values (your viewing method, width, frame rate and seed stay).',
   keepTweaks: 'Off (default): a template always looks the same however you got there. On: tuning values you changed (grain, speeds, gains, ranges) come along to the next template; layers, budget and filters still follow the template.', foldAll: 'Close every settings group.',
-  commitBtn: 'Save the current settings as a new history entry. Changing settings never does this by itself. Marked with a dot when you have uncommitted changes.',
-  histBtn: 'Show the history of committed settings as a railroad: newest on top, the first commit at the bottom. Click an entry to restore it.',
+  commitBtn: 'Save the current settings as a version you can return to. Changing settings never does this by itself. Highlighted when you have unsaved changes.',
+  histBtn: 'Show your saved versions: newest on top, the first at the bottom. Click one to go back to it.',
 };
 const TIP = { el: null, t: 0, cur: null };
 function tipShow(target) {
@@ -3737,7 +3738,7 @@ init();
 // App shell: About panel, update buttons and offline support. Kept apart
 // from the app script above so the two can change independently.
 (() => {
-const APP_BUILD = '2.5 (2026.12.07)';
+const APP_BUILD = '2.6 (2026.12.14)';
 const REPO = 'sonusario/phantom_static';
 const $ = id => document.getElementById(id);
 const el = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k === 'onclick') e.onclick = v; else e.setAttribute(k, v); } e.append(...kids); return e; };
@@ -3806,8 +3807,8 @@ function wireUpdateButtons(o) {
         const m = o.buildRe.exec(await res.text());
         if (m) { name = m[1]; newer = newer || m[1] !== o.build; }
       } else if (live && mine && live - mine > 1000) newer = true;
-      if (newer) { say((name ? `Build ${name}` : 'A newer version') + ' is ready. Reload to start using it.'); offer(true); }
-      else { say('Up to date' + (o.build ? ` · build ${o.build}` : live ? ` · published ${day(live)}` : '') + '.'); offer(false); }
+      if (newer) { say((name ? `Version ${name}` : 'A newer version') + ' is ready. Reload to start using it.'); offer(true); }
+      else { say('Up to date' + (o.build ? ` · version ${o.build}` : live ? ` · published ${day(live)}` : '') + '.'); offer(false); }
     } catch (e) {
       say("Couldn't reach the site. Try again when online.");
     }
